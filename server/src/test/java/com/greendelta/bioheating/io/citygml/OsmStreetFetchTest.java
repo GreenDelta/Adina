@@ -2,14 +2,11 @@ package com.greendelta.bioheating.io.citygml;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.greendelta.bioheating.model.Building;
 import com.greendelta.bioheating.model.GeoMap;
 import com.greendelta.bioheating.model.Street;
-import com.greendelta.bioheating.services.CodedException;
-import com.greendelta.bioheating.services.ErrorCode;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.locationtech.jts.geom.Coordinate;
@@ -55,17 +52,19 @@ class OsmStreetFetchTest {
 			names);
 	}
 
-	/// The check is done before the streets are fetched; there is no request
-	/// to the OSM server in this test.
+	/// The streets of a too large area are not fetched: the bounds of the
+	/// query cannot be created, so that there is no request to the OSM server
+	/// in this test.
 	@Test
-	void rejectsTooLargeAreas() {
+	void doesNotFetchStreetsOfTooLargeAreas() {
 		var map = new GeoMap().crs("EPSG:25832");
 		map.buildings().add(buildingAt(690_000, 5_330_000));
-		map.buildings().add(buildingAt(690_000 + 10_001, 5_330_000));
+		assertFalse(OsmStreetFetch.isAreaTooLarge(map));
 
-		var e = assertThrows(
-			CodedException.class, () -> OsmStreetFetch.into(map));
-		assertEquals(ErrorCode.PROJECT_AREA_TOO_LARGE, e.code());
+		map.buildings().add(buildingAt(690_000 + 10_001, 5_330_000));
+		assertTrue(OsmStreetFetch.isAreaTooLarge(map));
+		assertTrue(OsmBounds.of(map).isError());
+		assertTrue(OsmStreetFetch.into(map).isError());
 	}
 
 	@Test

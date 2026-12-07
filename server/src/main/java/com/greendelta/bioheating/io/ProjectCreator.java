@@ -5,6 +5,8 @@ import com.greendelta.bioheating.io.citygml.CityGmlImport;
 import com.greendelta.bioheating.io.citygml.OsmStreetFetch;
 import com.greendelta.bioheating.model.Database;
 import com.greendelta.bioheating.model.Project;
+import com.greendelta.bioheating.services.ErrorCode;
+import com.greendelta.bioheating.services.ErrorCode.Coded;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -39,21 +41,25 @@ public class ProjectCreator {
 		return this;
 	}
 
-	public Res<Project> call() {
+	public Coded<Project> call() {
+		var failed = ErrorCode.PROJECT_IMPORT_FAILED;
 		var imports = importFiles();
 		if (imports.isError())
-			return imports;
+			return failed.wrap(imports);
 
 		var region = determineClimateRegion();
 		if (region.isError())
-			return region;
+			return failed.wrap(region);
 
 		if (withOsmImport) {
+			if (OsmStreetFetch.isAreaTooLarge(project.map()))
+				return ErrorCode.PROJECT_AREA_TOO_LARGE.fail(
+					"the area of the buildings is too large");
 			var osm = importOsm();
 			if (osm.isError())
-				return osm;
+				return failed.wrap(osm);
 		}
-		return saveProject();
+		return failed.wrap(saveProject());
 	}
 
 	/// The supported files in the order in which they are imported: first the

@@ -1,7 +1,7 @@
 import React from "react";
 import { useLoaderData, useNavigate, useOutletContext } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
-import { User } from "../model";
+import { User, isAdmin } from "../model";
 import errors from "../components/errors";
 import { AddIcon, DeleteIcon, EditIcon } from "../components/icons";
 import * as api from "../api";
@@ -90,11 +90,9 @@ const UserTable = ({
 			<td>{u.name}</td>
 			<td>{u.fullName}</td>
 			<td>
-				{u.isAdmin ? (
-					<span className="badge bg-primary">{t("users.admin")}</span>
-				) : (
-					<span className="badge bg-secondary">{t("users.user")}</span>
-				)}
+				<span className={`badge ${isAdmin(u) ? "bg-primary" : "bg-secondary"}`}>
+					{t(`userTypes.${u.type}`)}
+				</span>
 			</td>
 			<td className="text-end">
 				<div className="d-flex gap-2 justify-content-end">
@@ -121,7 +119,7 @@ const UserTable = ({
 					<tr>
 						<th>{t("users.user")}</th>
 						<th>{t("users.fullName")}</th>
-						<th>{t("users.role")}</th>
+						<th>{t("users.type")}</th>
 						<th className="text-end">{t("common.actions")}</th>
 					</tr>
 				</thead>

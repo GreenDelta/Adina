@@ -34,69 +34,72 @@ public class FileService {
 	/// files together; for ZIP archives, this is the size of the extracted
 	/// files. A negative value means that there is no limit.
 	public Coded<List<File>> saveUploads(MultipartFile[] uploads, long maxBytes) {
-		if (uploads == null) {
+		if (uploads == null)
 			return ErrorCode.UPLOAD_FAILED.fail("No upload files provided");
-		}
 
 		var files = new ArrayList<File>();
 		var budget = new Budget(maxBytes);
-		try {
-
-			for (var u : uploads) {
-				if (u == null || u.isEmpty()) continue;
-
-				boolean saved;
-				if ("zip".equals(extensionOf(u.getOriginalFilename()))) {
-					saved = extractZip(u, files, budget);
-				} else {
-					try (var stream = u.getInputStream()) {
-						var ext = extensionOf(u.getOriginalFilename());
-						saved = save(stream, ext, files, budget);
-					}
-				}
-
-				if (!saved) {
-					delete(files);
-					return ErrorCode.UPLOAD_TOO_LARGE.fail(
-						"The upload is larger than " + maxBytes + " bytes");
-				}
+		for (var u : uploads) {
+			if (u == null || u.isEmpty())
+				continue;
+			var ext = extensionOf(u.getOriginalFilename());
+			var res = "zip".equals(ext)
+				? extractZip(u, files, budget)
+				: save(u, ext, files, budget);
+			if (res.isError()) {
+				delete(files);
+				return res.castError();
 			}
+		}
+		return Coded.ok(files);
+	}
 
-			return Coded.ok(files);
-		} catch (Exception e) {
-			delete(files);
-			return ErrorCode.UPLOAD_FAILED.fail(
-				"Failed to save upload files: " + e.getMessage());
+	private Coded<Void> save(
+		MultipartFile upload, String ext, List<File> files, Budget budget
+	) {
+		try (var stream = upload.getInputStream()) {
+			return save(stream, ext, files, budget);
+		} catch (IOException e) {
+			return failedToSave(e);
 		}
 	}
 
-	/// Saves the content of the stream in a new file of the work directory and
-	/// returns `false` when the size limit is reached before the content is
-	/// completely saved. The file is added to the given list before it is
-	/// written, so that it can be deleted when saving it fails.
-	private boolean save(
+	/// Saves the content of the stream in a new file of the work directory. The
+	/// file is added to the given list before it is written, so that it can be
+	/// deleted when saving it fails.
+	private Coded<Void> save(
 		InputStream stream, String ext, List<File> files, Budget budget
-	) throws IOException {
+	) {
 		var path = workDir.resolve(UUID.randomUUID() + "." + ext);
 		files.add(path.toFile());
 		try (var out = Files.newOutputStream(path)) {
 			var buffer = new byte[8192];
 			int n;
 			while ((n = stream.read(buffer)) >= 0) {
-				if (!budget.take(n)) return false;
+				if (!budget.take(n)) return ErrorCode.UPLOAD_TOO_LARGE.fail(
+					"The upload is larger than " + budget.maxBytes + " bytes");
 				out.write(buffer, 0, n);
 			}
+			return Coded.ok(null);
+		} catch (IOException e) {
+			return failedToSave(e);
 		}
-		return true;
+	}
+
+	private Coded<Void> failedToSave(IOException e) {
+		return ErrorCode.UPLOAD_FAILED.fail(
+			"Failed to save upload files: " + e.getMessage());
 	}
 
 	/// The remaining number of bytes that can be saved for a request.
 	private static class Budget {
 
+		private final long maxBytes;
 		private final boolean isLimited;
 		private long remaining;
 
 		Budget(long maxBytes) {
+			this.maxBytes = maxBytes;
 			this.isLimited = maxBytes >= 0;
 			this.remaining = maxBytes;
 		}
@@ -112,18 +115,9 @@ public class FileService {
 	}
 
 	/// Calls the given function on the provided files and deletes them afterward.
-	public <T> Res<T> useFiles(
-		List<File> files, Function<List<File>, Res<T>> fn
-	) {
-		if (files == null || files.isEmpty() || fn == null) {
-			return Res.error("No files or file handler provided");
-		}
+	public <T> T useFiles(List<File> files, Function<List<File>, T> fn) {
 		try {
 			return fn.apply(files);
-		} catch (CodedException e) {
-			throw e;
-		} catch (Exception e) {
-			return Res.error("Failed to process files", e);
 		} finally {
 			delete(files);
 		}
@@ -157,10 +151,10 @@ public class FileService {
 		}
 	}
 
-	/// Extracts the supported files of the ZIP archive into the work directory
-	/// and returns `false` when the size limit is reached.
-	private boolean extractZip(
-		MultipartFile upload, List<File> files, Budget budget) throws IOException {
+	/// Extracts the supported files of the ZIP archive into the work directory.
+	private Coded<Void> extractZip(
+		MultipartFile upload, List<File> files, Budget budget
+	) {
 		try (var stream = upload.getInputStream();
 				 var zip = new ZipInputStream(stream)) {
 			// `getNextEntry` closes the previous entry; we do not close the
@@ -170,10 +164,13 @@ public class FileService {
 				if (e.isDirectory()) continue;
 				var name = e.getName();
 				if (!ImportFileType.isSupported(name)) continue;
-				if (!save(zip, extensionOf(name), files, budget)) return false;
+				var res = save(zip, extensionOf(name), files, budget);
+				if (res.isError()) return res;
 			}
+			return Coded.ok(null);
+		} catch (IOException e) {
+			return failedToSave(e);
 		}
-		return true;
 	}
 
 	private String extensionOf(String fileName) {

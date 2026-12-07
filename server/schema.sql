@@ -14,7 +14,7 @@ create table tbl_users (
     username varchar not null unique,
     password varchar,
     full_name varchar,
-    is_admin boolean,
+    user_type varchar,
     language varchar
 );
 

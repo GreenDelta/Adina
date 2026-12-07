@@ -50,9 +50,9 @@ class TaskServiceTest {
 			waitFor(finishTasks);
 			return Res.ok("done");
 		};
-		service.schedule(Task.of(user, TaskType.CALCULATION, blockingTask));
-		service.schedule(Task.of(user, TaskType.CALCULATION, blockingTask));
-		service.schedule(Task.of(user, TaskType.CALCULATION, () -> {
+		service.schedule(Task.of(userOf(1), TaskType.CALCULATION, blockingTask));
+		service.schedule(Task.of(userOf(2), TaskType.CALCULATION, blockingTask));
+		service.schedule(Task.of(userOf(3), TaskType.CALCULATION, () -> {
 			thirdTaskStarted.countDown();
 			return Res.ok("done");
 		}));
@@ -79,8 +79,8 @@ class TaskServiceTest {
 			return Res.ok("done");
 		};
 
-		var first = Task.of(user, TaskType.CALCULATION, blockingTask);
-		var second = Task.of(user, TaskType.CALCULATION, blockingTask);
+		var first = Task.of(userOf(1), TaskType.CALCULATION, blockingTask);
+		var second = Task.of(userOf(2), TaskType.CALCULATION, blockingTask);
 		var third = Task.of(user, TaskType.CALCULATION, blockingTask);
 		assertEquals(TaskStatus.RUNNING, service.schedule(first).status());
 		assertEquals(TaskStatus.RUNNING, service.schedule(second).status());
@@ -120,6 +120,58 @@ class TaskServiceTest {
 		var state = waitUntilDone(task);
 		assertEquals(TaskStatus.ERROR, state.status());
 		assertEquals(ErrorCode.PROJECT_UPDATE_FAILED, state.errorCode());
+	}
+
+	/// A task can fail with its own error code.
+	@Test
+	void testCodedError() throws Exception {
+		service = new TaskService(1, 10, 30);
+		var task = Task.ofCoded(user, TaskType.PROJECT_IMPORT,
+			() -> ErrorCode.PROJECT_AREA_TOO_LARGE.fail("too large"));
+		service.schedule(task);
+
+		var state = waitUntilDone(task);
+		assertEquals(TaskStatus.ERROR, state.status());
+		assertEquals(ErrorCode.PROJECT_AREA_TOO_LARGE, state.errorCode());
+		assertEquals("too large", state.error());
+	}
+
+	/// A user can only have one waiting or running task; the tasks of other
+	/// users are not affected. When the task is finished, the user can start
+	/// the next one.
+	@Test
+	void testOneTaskPerUser() throws Exception {
+		service = new TaskService(2, 10, 30);
+
+		var finishTasks = new CountDownLatch(1);
+		Supplier<Res<String>> blockingTask = () -> {
+			waitFor(finishTasks);
+			return Res.ok("done");
+		};
+
+		var first = Task.of(user, TaskType.CALCULATION, blockingTask);
+		assertEquals(TaskStatus.RUNNING, service.schedule(first).status());
+
+		var second = Task.of(user, TaskType.CALCULATION, blockingTask);
+		var rejected = service.schedule(second);
+		assertEquals(TaskStatus.ERROR, rejected.status());
+		assertEquals(ErrorCode.TASK_ALREADY_RUNNING, rejected.errorCode());
+		var stored = service.getState(user, second.id()).orElseThrow();
+		assertEquals(ErrorCode.TASK_ALREADY_RUNNING, stored.errorCode());
+
+		var other = Task.of(userOf(1), TaskType.CALCULATION, blockingTask);
+		assertEquals(TaskStatus.RUNNING, service.schedule(other).status());
+
+		finishTasks.countDown();
+		assertEquals(TaskStatus.READY, waitUntilDone(first).status());
+		var third = Task.of(user, TaskType.CALCULATION, () -> Res.ok("done"));
+		assertEquals(TaskStatus.RUNNING, service.schedule(third).status());
+	}
+
+	private static User userOf(long id) {
+		var user = new User();
+		user.id(id);
+		return user;
 	}
 
 	/// Polls the state of the task until it is not running anymore, like the

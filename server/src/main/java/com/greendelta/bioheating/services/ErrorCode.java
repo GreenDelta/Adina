@@ -1,5 +1,9 @@
 package com.greendelta.bioheating.services;
 
+import java.util.function.Function;
+
+import org.openlca.commons.Res;
+
 /// Error codes that are returned to the client. The client translates these
 /// codes into messages of the user's language (see `errors` in the UI
 /// translation files). When adding a code here, also add its translations
@@ -56,6 +60,14 @@ public enum ErrorCode {
 		return Coded.error(this, details);
 	}
 
+	/// Converts the given result: its value is returned, and an error gets
+	/// this error code with the error message as technical details.
+	public <T> Coded<T> wrap(Res<T> res) {
+		return res.isError()
+			? Coded.error(this, res.error())
+			: Coded.ok(res.value());
+	}
+
 	/// The JSON body of an error response: a code that the client translates
 	/// and optional technical details (English) for logging and debugging.
 	public record ApiError(ErrorCode code, String details) {
@@ -74,6 +86,16 @@ public enum ErrorCode {
 
 		public boolean isError() {
 			return error != null;
+		}
+
+		/// Returns the error of this result as result of another type.
+		public <R> Coded<R> castError() {
+			return Coded.error(error, details);
+		}
+
+		/// Converts the value of this result; an error is returned as it is.
+		public <R> Coded<R> map(Function<T, R> fn) {
+			return isError() ? castError() : Coded.ok(fn.apply(value));
 		}
 
 		public ApiError apiError() {

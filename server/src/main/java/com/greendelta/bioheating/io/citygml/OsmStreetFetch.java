@@ -3,8 +3,6 @@ package com.greendelta.bioheating.io.citygml;
 import com.greendelta.bioheating.io.CoordinateTransformer;
 import com.greendelta.bioheating.model.GeoMap;
 import com.greendelta.bioheating.model.Street;
-import com.greendelta.bioheating.services.CodedException;
-import com.greendelta.bioheating.services.ErrorCode;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -34,17 +32,15 @@ public class OsmStreetFetch {
 			: new OsmStreetFetch(map).doIt();
 	}
 
+	/// Returns true when the area of the buildings of the given map is too
+	/// large for fetching its streets, see `OsmBounds.MAX_EXTENT`. The streets
+	/// of such a map are not fetched.
+	public static boolean isAreaTooLarge(GeoMap map) {
+		return map != null && OsmBounds.isTooLarge(OsmBounds.envelopeOf(map));
+	}
+
 	private Res<Void> doIt() {
 		log.info("Fetching streets from OSM");
-
-		// a too large area is a problem of the user data, so that this is
-		// reported with its own error code
-		if (OsmBounds.isTooLarge(OsmBounds.envelopeOf(map))) {
-			throw new CodedException(
-				ErrorCode.PROJECT_AREA_TOO_LARGE,
-				"the area of the buildings is larger than "
-					+ OsmBounds.MAX_EXTENT + " m");
-		}
 
 		// initialize the projector
 		var transRes = CoordinateTransformer.fromWgs84To(map.crs());
@@ -110,9 +106,11 @@ public class OsmStreetFetch {
 	}
 
 	private Res<Street> convert(OsmStreet s, CoordinateTransformer trans) {
-		if (
-			s == null || s.geometry() == null || s.geometry().size() < 2
-		) return Res.error("not a street with valid geometry");
+		if (s == null
+			|| s.geometry() == null
+			|| s.geometry().size() < 2)
+			return Res.error("not a street with valid geometry");
+
 		var geometry = s.geometry();
 		var cs = new Coordinate[geometry.size()];
 		for (int i = 0; i < geometry.size(); i++) {
@@ -120,7 +118,8 @@ public class OsmStreetFetch {
 			cs[i] = new Coordinate(osmCoord.lon(), osmCoord.lat());
 		}
 		var transformed = trans.transform(cs);
-		if (transformed.isError()) return transformed.castError();
+		if (transformed.isError())
+			return transformed.castError();
 
 		var name = s.tags() != null ? s.tags().get("name") : null;
 		if (name == null) {

@@ -169,6 +169,12 @@ public class SolutionController {
 			var user = users.getCurrentUser(auth).orElse(null);
 			if (user == null) return Http.unauthorized();
 
+			var limits = users.limitsOf(user);
+			if (!limits.allowsBuildingsOf(project)) {
+				return Http.badRequest(ErrorCode.TOO_MANY_BUILDINGS,
+					"more than " + limits.buildings() + " connected buildings");
+			}
+
 			var task = Task.of(user, TaskType.CALCULATION, () -> {
 				var graph = Graph.buildFrom(project);
 				if (graph.isError()) return graph.wrapError(

@@ -1,8 +1,10 @@
 package com.greendelta.bioheating.services;
 
+import com.greendelta.bioheating.config.UserLimitsConfig;
 import com.greendelta.bioheating.model.Database;
 import com.greendelta.bioheating.model.Project;
 import com.greendelta.bioheating.model.User;
+import com.greendelta.bioheating.model.UserType;
 import com.greendelta.bioheating.services.ErrorCode.Coded;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,9 +21,19 @@ public class UserService {
 	public static final Set<String> LANGUAGES = Set.of("en", "de");
 
 	private final Database db;
+	private final UserLimitsConfig limits;
 
-	public UserService(Database db) {
+	public UserService(Database db, UserLimitsConfig limits) {
 		this.db = db;
+		this.limits = limits;
+	}
+
+	public UserLimits limitsOf(User user) {
+		return limits.of(user);
+	}
+
+	public UserInfo infoOf(User user) {
+		return UserInfo.of(user, limits.of(user));
 	}
 
 	public Optional<User> get(long id) {
@@ -31,7 +43,7 @@ public class UserService {
 	public List<UserInfo> getUserInfos() {
 		var infos = new ArrayList<UserInfo>();
 		for (var u : db.getAll(User.class)) {
-			infos.add(UserInfo.of(u));
+			infos.add(infoOf(u));
 		}
 		return infos;
 	}
@@ -62,7 +74,7 @@ public class UserService {
 		);
 
 		// check that we always have an admin
-		if (user.isAdmin() && !data.isAdmin()) {
+		if (user.isAdmin() && data.type() != UserType.ADMIN) {
 			boolean otherAdmin = false;
 			for (var u : db.getAll(User.class)) {
 				if (!u.equals(user) && u.isAdmin()) {
@@ -87,7 +99,7 @@ public class UserService {
 			.UNSUPPORTED_LANGUAGE.fail("Unsupported language: " + lang);
 		user.language(lang);
 		var updated = db.update(user);
-		return Coded.ok(UserInfo.of(updated));
+		return Coded.ok(infoOf(updated));
 	}
 
 	public Coded<Void> delete(User user) {
@@ -122,31 +134,33 @@ public class UserService {
 			.name(data.name.strip())
 			.fullName(data.fullName)
 			.password(hash.value())
-			.isAdmin(data.isAdmin);
+			.type(data.type());
 
 		if (user.id() == 0) {
 			db.insert(user);
-			return Coded.ok(UserInfo.of(user));
+			return Coded.ok(infoOf(user));
 		}
 
 		var updated = db.update(user);
-		return Coded.ok(UserInfo.of(updated));
+		return Coded.ok(infoOf(updated));
 	}
 
 	public record UserInfo(
 		long id,
 		String name,
 		String fullName,
-		boolean isAdmin,
-		String language
+		UserType type,
+		String language,
+		UserLimits limits
 	) {
-		public static UserInfo of(User user) {
+		static UserInfo of(User user, UserLimits limits) {
 			return new UserInfo(
 				user.id(),
 				user.name(),
 				user.fullName(),
-				user.isAdmin(),
-				user.language()
+				user.type(),
+				user.language(),
+				limits
 			);
 		}
 	}
@@ -155,8 +169,19 @@ public class UserService {
 		String name,
 		String password,
 		String fullName,
-		boolean isAdmin
+		UserType type
 	) {
+
+		/// New users are starters when no type is given.
+		public UserType type() {
+			return type != null ? type : UserType.STARTER;
+		}
+
+		/// The same data with the given user type.
+		public UserData withType(UserType type) {
+			return new UserData(name, password, fullName, type);
+		}
+
 		String validate() {
 			if (Strings.isBlank(name)) return "User name is empty";
 			var n = name.strip();

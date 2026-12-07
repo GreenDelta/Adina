@@ -4,7 +4,6 @@ import com.greendelta.bioheating.model.User;
 import com.greendelta.bioheating.services.ErrorCode;
 import com.greendelta.bioheating.services.UserService;
 import com.greendelta.bioheating.services.UserService.UserData;
-import com.greendelta.bioheating.services.UserService.UserInfo;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -30,7 +29,7 @@ public class UserController {
 	public ResponseEntity<?> getCurrentUser(Authentication auth) {
 		var user = users.getCurrentUser(auth).orElse(null);
 		return user != null
-			? Http.ok(UserInfo.of(user))
+			? Http.ok(users.infoOf(user))
 			: Http.unauthorized();
 	}
 
@@ -53,7 +52,7 @@ public class UserController {
 	@GetMapping("/{id}")
 	public ResponseEntity<?> getUser(Authentication auth, @PathVariable int id) {
 		var req = UserRequest.of(this, auth, id);
-		return req.isError() ? req.error() : Http.ok(UserInfo.of(req.user()));
+		return req.isError() ? req.error() : Http.ok(users.infoOf(req.user()));
 	}
 
 	@PostMapping
@@ -78,7 +77,15 @@ public class UserController {
 	) {
 		var req = UserRequest.of(this, auth, id);
 		if (req.isError()) return req.error();
-		var res = users.update(req.user(), data);
+
+		// users can edit their own data but only admins can change the type
+		// of a user
+		var caller = users.getCurrentUser(auth).orElse(null);
+		boolean canSetType = caller != null && caller.isAdmin();
+		var checked = data == null || canSetType
+			? data
+			: data.withType(req.user().type());
+		var res = users.update(req.user(), checked);
 		return res.isError()
 			? Http.badRequest(res)
 			: Http.ok(res.value());

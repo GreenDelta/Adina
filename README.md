@@ -51,6 +51,45 @@ npm run build
 This runs webpack in production mode and outputs the built files to `server/static/`.
 
 
+## User types and limits
+
+Each user has a type that is set by an admin in the user management. The type
+defines the limits of the user:
+
+* **Connected buildings:** the maximum number of heated buildings that are
+  connected to the network. It is checked when a calculation is started.
+* **Projects:** the maximum number of projects of the user. It is checked when
+  a project is created or copied; existing projects are never removed.
+* **Upload size:** the maximum size of the uploaded files of a request. For
+  ZIP archives, this is the size of the extracted files.
+
+Users find their type and limits on their account page. Admins have no limits.
+The limits are defined in the
+[application.properties](./server/src/main/resources/application.properties)
+and can be overwritten with environment variables; a change needs a restart of
+the server:
+
+| Property                             | Environment variable                 | Default |
+|--------------------------------------|--------------------------------------|---------|
+| `app.limits.starter.buildings`       | `APP_LIMITS_STARTER_BUILDINGS`       | `50`    |
+| `app.limits.starter.projects`        | `APP_LIMITS_STARTER_PROJECTS`        | `5`     |
+| `app.limits.starter.upload-mb`       | `APP_LIMITS_STARTER_UPLOAD_MB`       | `20`    |
+| `app.limits.advanced.buildings`      | `APP_LIMITS_ADVANCED_BUILDINGS`      | `100`   |
+| `app.limits.advanced.projects`       | `APP_LIMITS_ADVANCED_PROJECTS`       | `10`    |
+| `app.limits.advanced.upload-mb`      | `APP_LIMITS_ADVANCED_UPLOAD_MB`      | `50`    |
+| `app.limits.professional.buildings`  | `APP_LIMITS_PROFESSIONAL_BUILDINGS`  | `500`   |
+| `app.limits.professional.projects`   | `APP_LIMITS_PROFESSIONAL_PROJECTS`   | `20`    |
+| `app.limits.professional.upload-mb`  | `APP_LIMITS_PROFESSIONAL_UPLOAD_MB`  | `100`   |
+
+The following limits are the same for all users, including admins:
+
+* A single upload request can have at most 1 GB
+  (`spring.servlet.multipart.max-request-size`).
+* A user can have only one waiting or running background task at a time.
+* The area of the buildings of a project can be at most 10 km wide and 10 km
+  high. Streets are only fetched from OpenStreetMap for areas within this
+  limit.
+
 ## Scaling the server
 
 Project imports, data updates, and network calculations can take from a few

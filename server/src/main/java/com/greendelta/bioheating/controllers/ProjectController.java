@@ -1,5 +1,7 @@
 package com.greendelta.bioheating.controllers;
 
+import java.io.File;
+import java.util.List;
 import java.util.function.Function;
 
 import org.openlca.commons.Res;
@@ -21,6 +23,7 @@ import com.greendelta.bioheating.io.ProjectUpdate;
 import com.greendelta.bioheating.model.Building;
 import com.greendelta.bioheating.model.Database;
 import com.greendelta.bioheating.model.Project;
+import com.greendelta.bioheating.model.User;
 import com.greendelta.bioheating.model.client.ClientProject;
 import com.greendelta.bioheating.model.client.GeoFeature;
 import com.greendelta.bioheating.services.ErrorCode;
@@ -30,6 +33,8 @@ import com.greendelta.bioheating.services.ProjectService;
 import com.greendelta.bioheating.services.UserService;
 import com.greendelta.bioheating.services.tasks.Task;
 import com.greendelta.bioheating.services.tasks.TaskService;
+import com.greendelta.bioheating.services.tasks.TaskState;
+import com.greendelta.bioheating.services.tasks.TaskStatus;
 import com.greendelta.bioheating.services.tasks.TaskType;
 
 @RestController
@@ -93,29 +98,29 @@ public class ProjectController {
 	) {
 
 		var user = users.getCurrentUser(auth).orElse(null);
-		if (user == null) {
+		if (user == null)
 			return Http.unauthorized();
-		}
+		if (hasMaxProjects(user))
+			return Http.badRequest(ErrorCode.TOO_MANY_PROJECTS);
 
 		// upload geo-data
-		var geoFiles = files.saveUploads(uploads);
-		if (geoFiles.isError()) {
-			return Http.badRequest(ErrorCode.UPLOAD_FAILED, geoFiles.error());
-		}
-		if (geoFiles.value().isEmpty()) {
+		var geoFiles = files.saveUploads(
+			uploads, users.limitsOf(user).maxUploadBytes());
+		if (geoFiles.isError())
+			return Http.badRequest(geoFiles);
+		if (geoFiles.value().isEmpty())
 			return Http.badRequest(ErrorCode.NO_VALID_FILES);
-		}
 
 		// create the project and start the import task
 		var project = new Project()
 			.name(name)
 			.description(description)
 			.user(user);
-		var task = Task.of(user, TaskType.PROJECT_IMPORT, () ->
+		var task = Task.ofCoded(user, TaskType.PROJECT_IMPORT, () ->
 			files.useFiles(geoFiles.value(),
 				gmlFiles -> new ProjectCreator(db, project, gmlFiles, model.predictor()).call())
 		);
-		return Http.ok(tasks.schedule(task));
+		return Http.ok(schedule(task, geoFiles.value()));
 	}
 
 	@DeleteMapping("/{id}")
@@ -160,10 +165,18 @@ public class ProjectController {
 		var project = projects.getProject(user, id).orElse(null);
 		if (project == null)
 			return Http.notFound(ErrorCode.PROJECT_NOT_FOUND, "project not found: " + id);
+		if (hasMaxProjects(user))
+			return Http.badRequest(ErrorCode.TOO_MANY_PROJECTS);
 		var task = Task.of(user, TaskType.PROJECT_COPY, () ->
 			projects.copy(project, data.name())
 				.then(copy -> Res.ok(ProjectInfo.of(copy))));
 		return Http.ok(tasks.schedule(task));
+	}
+
+	/// Returns true when the user cannot create another project.
+	private boolean hasMaxProjects(User user) {
+		int count = projects.getProjects(user).size();
+		return !users.limitsOf(user).allowsProjects(count + 1);
 	}
 
 	/// Updates the data of a project in a background task, see `ProjectUpdate`.
@@ -196,23 +209,36 @@ public class ProjectController {
 			.withEstimation(estimateDemand);
 
 		Task<ProjectInfo> task;
+		List<File> uploaded = List.of();
 		if (hasFile) {
 			// the upload must be saved within the request thread
-			var saved = files.saveUploads(new MultipartFile[]{upload});
+			var saved = files.saveUploads(
+				new MultipartFile[]{upload}, users.limitsOf(user).maxUploadBytes());
 			if (saved.isError())
-				return Http.badRequest(ErrorCode.UPLOAD_FAILED, saved.error());
+				return Http.badRequest(saved);
 			if (saved.value().size() != 1)
 				return Http.badRequest(ErrorCode.NO_VALID_FILES);
-			task = Task.of(user, TaskType.PROJECT_UPDATE, () ->
+			uploaded = saved.value();
+			task = Task.ofCoded(user, TaskType.PROJECT_UPDATE, () ->
 				files.useFiles(saved.value(), excel -> update
 					.withExcelFile(excel.getFirst())
 					.call()
-					.then(p -> Res.ok(ProjectInfo.of(p)))));
+					.map(ProjectInfo::of)));
 		} else {
-			task = Task.of(user, TaskType.PROJECT_UPDATE, () ->
-				update.call().then(p -> Res.ok(ProjectInfo.of(p))));
+			task = Task.ofCoded(user, TaskType.PROJECT_UPDATE, () ->
+				update.call().map(ProjectInfo::of));
 		}
-		return Http.ok(tasks.schedule(task));
+		return Http.ok(schedule(task, uploaded));
+	}
+
+	/// Schedules a task that works on uploaded files. The task deletes the
+	/// files when it is finished; when it is rejected, they are deleted here.
+	private TaskState schedule(Task<?> task, List<File> uploaded) {
+		var state = tasks.schedule(task);
+		if (state.status() == TaskStatus.ERROR) {
+			files.delete(uploaded);
+		}
+		return state;
 	}
 
 	@PostMapping("/{id}/estimate-building")

@@ -5,6 +5,8 @@ import com.greendelta.bioheating.model.Building;
 import com.greendelta.bioheating.model.Database;
 import com.greendelta.bioheating.model.Project;
 import com.greendelta.bioheating.predict.BoostPredictor;
+import com.greendelta.bioheating.services.ErrorCode;
+import com.greendelta.bioheating.services.ErrorCode.Coded;
 
 import java.io.File;
 import java.util.Set;
@@ -27,6 +29,8 @@ import org.openlca.commons.Res;
 /// The project is only saved when all selected steps succeed.
 @NullMarked
 public class ProjectUpdate {
+
+	private static final ErrorCode FAILED = ErrorCode.PROJECT_UPDATE_FAILED;
 
 	private final Database db;
 	private final Project project;
@@ -57,16 +61,16 @@ public class ProjectUpdate {
 		return this;
 	}
 
-	public Res<Project> call() {
+	public Coded<Project> call() {
 		if (excelFile == null && !withStreets && !withEstimation)
-			return Res.error("No update selected");
+			return FAILED.fail("No update selected");
 		var res = update();
-		return res.isError() ? res : save();
+		return res.isError() ? res : FAILED.wrap(save());
 	}
 
 	/// Executes the update steps without saving the project. This is
 	/// package-private for testing.
-	Res<Project> update() {
+	Coded<Project> update() {
 		Set<Building> providedDemands = Set.of();
 		Set<Building> providedPeakLoads = Set.of();
 
@@ -74,27 +78,31 @@ public class ProjectUpdate {
 			var xls = new XlsBuildingImport(db, project, excelFile, predictor);
 			var res = xls.call();
 			if (res.isError())
-				return res.wrapError("Failed to import the Excel file");
+				return FAILED.wrap(res.wrapError("Failed to import the Excel file"));
 			providedDemands = xls.providedHeatDemands();
 			providedPeakLoads = xls.providedPeakLoads();
 		}
 
 		var map = project.map();
 		if ((withStreets || withEstimation) && map == null)
-			return Res.error("The project has no map");
+			return FAILED.fail("The project has no map");
 
 		if (withStreets) {
+			if (OsmStreetFetch.isAreaTooLarge(map))
+				return ErrorCode.PROJECT_AREA_TOO_LARGE.fail(
+					"the area of the buildings is too large");
 			var res = OsmStreetFetch.into(map);
 			if (res.isError())
-				return res.wrapError("Failed to add new streets from OSM");
+				return FAILED.fail(
+					"Failed to add new streets from OSM: " + res.error());
 		}
 
 		if (withEstimation) {
 			var res = estimate(providedDemands, providedPeakLoads);
 			if (res.isError())
-				return res.castError();
+				return FAILED.fail(res.error());
 		}
-		return Res.ok(project);
+		return Coded.ok(project);
 	}
 
 	private Res<Void> estimate(

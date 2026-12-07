@@ -64,8 +64,19 @@ public class TaskService {
 	}
 
 	/// Adds the task to the queue and returns its state: `RUNNING` when it was
-	/// added, or an `ERROR` when it was rejected because the queue is full.
-	public TaskState schedule(Task<?> task) {
+	/// added, or an `ERROR` when it was rejected because the queue is full or
+	/// because the user has already a waiting or running task. This is
+	/// synchronized so that a user cannot add two tasks at the same time.
+	public synchronized TaskState schedule(Task<?> task) {
+		if (hasRunningTask(task.userId())) {
+			var rejected = TaskState.error(
+				task.id(),
+				ErrorCode.TASK_ALREADY_RUNNING,
+				"the user has already a running task");
+			put(task, rejected);
+			return rejected;
+		}
+
 		var running = TaskState.running(task.id());
 		put(task, running);
 		try {
@@ -80,6 +91,14 @@ public class TaskService {
 		}
 	}
 
+	private boolean hasRunningTask(long userId) {
+		for (var entry : store.values()) {
+			if (entry.userId() == userId
+				&& entry.state().status() == TaskStatus.RUNNING) return true;
+		}
+		return false;
+	}
+
 	private void exec(Task<?> task) {
 		long start = System.currentTimeMillis();
 		long waitTime = start - task.time();
@@ -92,8 +111,7 @@ public class TaskService {
 		try {
 			var res = task.func().get();
 			if (res.isError()) {
-				put(task, TaskState.error(
-					task.id(), task.type().errorCode(), res.error()));
+				put(task, TaskState.error(task.id(), res.error(), res.details()));
 			} else {
 				put(task, TaskState.ready(task.id(), res.value()));
 				ok = true;

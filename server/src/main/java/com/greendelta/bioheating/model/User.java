@@ -2,6 +2,8 @@ package com.greendelta.bioheating.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import org.openlca.commons.Res;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -19,8 +21,9 @@ public class User extends BaseEntity {
 	@Column(name = "full_name")
 	private String fullName;
 
-	@Column(name = "is_admin")
-	private boolean isAdmin;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "user_type")
+	private UserType type;
 
 	/// The selected UI language of the user (`en` or `de`). If this is `null`,
 	/// the user has not selected a language yet and the UI uses German when it
@@ -55,13 +58,17 @@ public class User extends BaseEntity {
 		return this;
 	}
 
-	public boolean isAdmin() {
-		return isAdmin;
+	public UserType type() {
+		return type != null ? type : UserType.STARTER;
 	}
 
-	public User isAdmin(boolean isAdmin) {
-		this.isAdmin = isAdmin;
+	public User type(UserType type) {
+		this.type = type;
 		return this;
+	}
+
+	public boolean isAdmin() {
+		return type == UserType.ADMIN;
 	}
 
 	public String language() {

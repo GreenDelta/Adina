@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { ParseKeys } from "i18next";
 import * as api from "../api";
 import { errorText } from "../i18n";
-import { User, UserData } from "../model";
+import { USER_TYPES, User, UserData, UserType, isAdmin } from "../model";
 import { FluidBreadcrumbRow } from "../components/navi";
 
 interface FormData {
@@ -12,7 +12,7 @@ interface FormData {
 	password?: string;
 	confirmedPassword?: string;
 	fullName?: string;
-	isAdmin: boolean;
+	type: UserType;
 	error?: string | null;
 }
 
@@ -22,7 +22,7 @@ function useFormData(initialUser?: User) {
 		password: "",
 		confirmedPassword: "",
 		fullName: initialUser?.fullName || "",
-		isAdmin: initialUser?.isAdmin || false,
+		type: initialUser?.type || "STARTER",
 	});
 
 	const update = (diff: Partial<FormData>) => {
@@ -77,11 +77,11 @@ export const UserForm = () => {
 	const existingUser = useLoaderData() as User | undefined;
 	const isEdit = !!existingUser;
 	const isSelfEdit = !!existingUser && existingUser.id === currentUser.id;
-	const isRestrictedSelfEdit = isSelfEdit && !currentUser.isAdmin;
+	const isRestrictedSelfEdit = isSelfEdit && !isAdmin(currentUser);
 	const { data, update } = useFormData(existingUser);
 	const [loading, setLoading] = useState(false);
 
-	if (!currentUser.isAdmin && !isRestrictedSelfEdit) {
+	if (!isAdmin(currentUser) && !isRestrictedSelfEdit) {
 		return (
 			<div className="alert alert-danger">
 				<h4>{t("userForm.accessDenied")}</h4>
@@ -104,9 +104,7 @@ export const UserForm = () => {
 			name: data.name!.trim(),
 			password: data.password!.trim(),
 			fullName: data.fullName!.trim(),
-			isAdmin: isRestrictedSelfEdit
-				? existingUser.isAdmin
-				: data.isAdmin,
+			type: isRestrictedSelfEdit ? existingUser.type : data.type,
 		};
 
 		const res = isEdit
@@ -186,19 +184,20 @@ export const UserForm = () => {
 
 					{!isRestrictedSelfEdit && (
 						<div className="mb-3">
-							<div className="form-check">
-								<input
-									className="form-check-input"
-									type="checkbox"
-									checked={data.isAdmin}
-									onChange={e => update({ isAdmin: e.target.checked })}
-									id="adminCheck"
-								/>
-								<label className="form-check-label" htmlFor="adminCheck">
-									{t("userForm.administrator")}
-								</label>
-							</div>
-							<div className="form-text">{t("userForm.administratorHint")}</div>
+							<label className="form-label" htmlFor="userTypeSelect">
+								{t("userForm.userType")}
+							</label>
+							<select
+								id="userTypeSelect"
+								className="form-select"
+								value={data.type}
+								onChange={e => update({ type: e.target.value as UserType })}>
+								{USER_TYPES.map(type => (
+									<option key={type} value={type}>
+										{t(`userTypes.${type}`)}
+									</option>
+								))}
+							</select>
 						</div>
 					)}
 

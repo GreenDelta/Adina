@@ -1,10 +1,12 @@
 package com.greendelta.bioheating.io;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import com.greendelta.bioheating.services.ErrorCode;
 import com.greendelta.bioheating.TestModel;
 import com.greendelta.bioheating.model.Building;
 import com.greendelta.bioheating.model.BuildingType;
@@ -32,6 +34,21 @@ class ProjectUpdateTest {
 		assertTrue(res.isError());
 	}
 
+	/// The streets of a too large area are not fetched: the update fails with
+	/// its own error code before there is a request to the OSM server.
+	@Test
+	void rejectsStreetUpdatesOfTooLargeAreas() {
+		var project = project();
+		project.map().buildings().add(building("a", 500000, 5500000));
+		project.map().buildings().add(building("b", 511000, 5500000));
+
+		var res = new ProjectUpdate(null, project, null)
+			.withStreets(true)
+			.update();
+
+		assertEquals(ErrorCode.PROJECT_AREA_TOO_LARGE, res.error());
+	}
+
 	@Test
 	void estimatesAllHeatedBuildings() {
 		assumeTrue(TestModel.isAvailable(), TestModel.MISSING);
@@ -48,7 +65,7 @@ class ProjectUpdateTest {
 			.withEstimation(true)
 			.update();
 
-		assertTrue(res.isOk(), () -> res.error());
+		assertFalse(res.isError(), () -> res.details());
 		assertNotEquals(1.0, heated.heatDemand());
 		assertNotEquals(1.0, heated.peakLoad());
 		assertEquals(0.0, unheated.heatDemand());
@@ -76,7 +93,7 @@ class ProjectUpdateTest {
 			.withEstimation(true)
 			.update();
 
-		assertTrue(res.isOk(), () -> res.error());
+		assertFalse(res.isError(), () -> res.details());
 		assertEquals(15000.0, inFile.heatDemand());
 		assertNotEquals(1.0, inFile.peakLoad());
 		assertNotEquals(1.0, other.heatDemand());
