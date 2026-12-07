@@ -10,23 +10,24 @@ import org.locationtech.jts.geom.Envelope;
 import org.locationtech.jts.geom.LineString;
 import org.locationtech.jts.geom.Polygon;
 
+/// An image of a rectangular region of a map. The envelope of the region is
+/// mapped to the full image, without a margin: a coordinate on the border of
+/// the envelope is drawn on the border of the image. Thus, the envelope should
+/// be a bit larger than the things that are drawn.
 public class GeoImage implements AutoCloseable {
 
-	private final int margin = 5;
-	private final int height;
 	private final double scaleX;
 	private final double scaleY;
 	private final double minX;
-	private final double minY;
+	private final double maxY;
 	private final BufferedImage image;
 	private final Graphics2D g;
 
 	private GeoImage(int width, int height, Envelope envelope) {
-		this.height = height;
-		this.scaleX = (width - 2 * margin) / envelope.getWidth();
+		this.scaleX = scaleOf(width, envelope.getWidth());
 		this.minX = envelope.getMinX();
-		this.scaleY = (height - 2 * margin) / envelope.getHeight();
-		this.minY = envelope.getMinY();
+		this.scaleY = scaleOf(height, envelope.getHeight());
+		this.maxY = envelope.getMaxY();
 		image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
 		g = image.createGraphics();
 		g.setRenderingHint(
@@ -39,7 +40,14 @@ public class GeoImage implements AutoCloseable {
 
 	public static GeoImage of(int maxSize, Envelope envelope) {
 		var dims = dimensionsOf(maxSize, envelope);
-		return new GeoImage(dims[0], dims[1], envelope);
+		var env = envelope != null ? envelope : new Envelope();
+		return new GeoImage(dims[0], dims[1], env);
+	}
+
+	/// The pixels per map unit, so that the extent of the envelope is mapped
+	/// to the pixels from `0` to `size - 1`.
+	private static double scaleOf(int size, double extent) {
+		return extent > 0 ? (size - 1) / extent : 0;
 	}
 
 	private static int[] dimensionsOf(int maxSize, Envelope envelope) {
@@ -127,8 +135,9 @@ public class GeoImage implements AutoCloseable {
 		var ys = new int[n];
 		for (int i = 0; i < n; i++) {
 			var point = cs[i];
-			xs[i] = margin + (int) ((point.getX() - minX) * scaleX);
-			ys[i] = margin + (int) (height - ((point.getY() - minY) * scaleY));
+			xs[i] = (int) Math.round((point.getX() - minX) * scaleX);
+			// the y-axis of the image points down
+			ys[i] = (int) Math.round((maxY - point.getY()) * scaleY);
 		}
 		return new Shape(xs, ys, n);
 	}

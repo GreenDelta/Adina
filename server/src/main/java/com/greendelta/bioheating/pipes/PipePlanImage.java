@@ -26,6 +26,10 @@ public class PipePlanImage {
 	private final Envelope envelope;
 	private final Map<Long, Pipe> edgePipes;
 
+	/// The buffer around the network that is added on each side of the image,
+	/// as share of the longer side of the network extent.
+	private static final double BUFFER = 0.03;
+
 	private final Color DISABLED_COLOR = new Color(144, 164, 174);
 	private final Color BORDER_COLOR = new Color(55, 71, 79);
 
@@ -45,7 +49,7 @@ public class PipePlanImage {
 		this.map = solution.project().map();
 		this.tree = tree;
 		this.plan = plan;
-		this.envelope = createEnvelope();
+		this.envelope = envelopeOf(solution);
 		this.edgePipes = buildEdgePipeMap();
 	}
 
@@ -80,22 +84,31 @@ public class PipePlanImage {
 		}
 	}
 
-	private Envelope createEnvelope() {
+	/// The region of the map that is shown in the image: the extent of the
+	/// pipes and buildings of the solution with a buffer around it, so that
+	/// pipes and buildings on the border of that extent are fully visible.
+	static Envelope envelopeOf(Solution solution) {
 		var env = new Envelope();
-		for (var edge : solution.edges()) {
-			expandWithNode(env, edge.source());
-			expandWithNode(env, edge.target());
+		for (var node : solution.nodes()) {
+			var b = node.building();
+			if (b != null) {
+				expand(env, b.coordinates());
+			}
 		}
+		for (var edge : solution.edges()) {
+			expand(env, edge.coordinates());
+		}
+		if (env.isNull()) return env;
+		double size = Math.max(env.getWidth(), env.getHeight());
+		// at least 1 m, for the case that the extent is a single point
+		env.expandBy(Math.max(1, BUFFER * size));
 		return env;
 	}
 
-	private void expandWithNode(Envelope env, SolutionNode node) {
-		if (node == null) return;
-		var b = node.building();
-		if (b != null && b.coordinates() != null) {
-			for (var c : b.coordinates()) {
-				env.expandToInclude(c);
-			}
+	private static void expand(Envelope env, Coordinate[] coordinates) {
+		if (coordinates == null) return;
+		for (var c : coordinates) {
+			env.expandToInclude(c);
 		}
 	}
 
