@@ -130,6 +130,8 @@ export const en = {
 		title: "Project overview",
 		projectName: "Project name",
 		climateRegion: "Climate region",
+		climateRegionNumber: "Climate region {{number}}",
+		climateRegionNorm: "Climate region according to DIN V 18599-10, Annex E",
 		noClimateRegion: "No climate region assigned",
 		solution: "Solution",
 		lastSolution: "Last calculated solution",

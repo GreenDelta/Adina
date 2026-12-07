@@ -130,6 +130,8 @@ export const de: Messages = {
 		title: "Projektübersicht",
 		projectName: "Projektname",
 		climateRegion: "Klimaregion",
+		climateRegionNumber: "Klimaregion {{number}}",
+		climateRegionNorm: "Klimaregion nach DIN V 18599-10, Anhang E",
 		noClimateRegion: "Keine Klimaregion zugeordnet",
 		solution: "Lösung",
 		lastSolution: "Zuletzt berechnete Lösung",

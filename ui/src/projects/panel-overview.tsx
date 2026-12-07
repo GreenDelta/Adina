@@ -72,9 +72,21 @@ export const OverviewPanel = ({ project, isDirty, onChange }: Props) => {
 					<div className="col-12">
 						<label className="form-label fw-bold">{t("overview.climateRegion")}</label>
 						<p className="form-control-plaintext mb-0">
-							{project.climateRegion
-								? `${project.climateRegion.name}`
-								: t("overview.noClimateRegion")}
+							{project.climateRegion ? (
+								<a
+									href="https://doi.org/10.31030/3606006"
+									target="_blank"
+									rel="noopener noreferrer"
+									className="text-decoration-none"
+									title={t("overview.climateRegionNorm")}
+								>
+									{t("overview.climateRegionNumber", {
+										number: project.climateRegion.number,
+									})}
+								</a>
+							) : (
+								t("overview.noClimateRegion")
+							)}
 						</p>
 					</div>
 
