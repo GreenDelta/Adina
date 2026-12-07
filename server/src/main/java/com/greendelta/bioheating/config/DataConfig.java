@@ -6,6 +6,7 @@ import com.greendelta.bioheating.model.ClimateRegion;
 import com.greendelta.bioheating.model.Database;
 import com.greendelta.bioheating.model.Fuel;
 import com.greendelta.bioheating.model.User;
+import com.greendelta.bioheating.model.UserType;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.util.List;
@@ -77,7 +78,7 @@ public class DataConfig {
 			.name("admin")
 			.fullName("Default Administrator")
 			.password(hash)
-			.isAdmin(true);
+			.type(UserType.ADMIN);
 		db.insert(admin);
 	}
 

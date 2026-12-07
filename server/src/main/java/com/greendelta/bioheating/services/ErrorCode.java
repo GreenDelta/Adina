@@ -13,6 +13,7 @@ public enum ErrorCode {
 	TASK_NOT_FOUND,
 	TASK_FAILED,
 	TOO_MANY_TASKS,
+	TASK_ALREADY_RUNNING,
 
 	// users
 	USER_NOT_FOUND,
@@ -32,7 +33,10 @@ public enum ErrorCode {
 	PROJECT_COPY_FAILED,
 	NO_UPDATE_SELECTED,
 	UPLOAD_FAILED,
+	UPLOAD_TOO_LARGE,
 	NO_VALID_FILES,
+	TOO_MANY_PROJECTS,
+	PROJECT_AREA_TOO_LARGE,
 
 	// building estimation
 	INVALID_BUILDING_DATA,
@@ -44,6 +48,7 @@ public enum ErrorCode {
 	SOLUTION_NOT_FOUND,
 	SOLUTION_IMAGE_NOT_FOUND,
 	CALCULATION_FAILED,
+	TOO_MANY_BUILDINGS,
 	EXPORT_FAILED;
 
 	/// Creates a failed result with this error code and technical details.

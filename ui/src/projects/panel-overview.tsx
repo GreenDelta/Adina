@@ -1,8 +1,8 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { formatNumber } from "../i18n";
-import { Project, isBuilding } from "../model";
+import { Project, User, isBuilding } from "../model";
 import { BuildingData } from "./panel-data";
 
 interface Props {
@@ -31,6 +31,10 @@ function keyFiguresOf(project: Project) {
 export const OverviewPanel = ({ project, isDirty, onChange }: Props) => {
 	const { t } = useTranslation();
 	const { buildingCount, totalDemand } = keyFiguresOf(project);
+	// the maximum number of connected, heated buildings of the user, if any
+	const [user] = useOutletContext<[User]>();
+	const maxBuildings = user?.limits?.buildings;
+	const isOverLimit = maxBuildings != null && buildingCount > maxBuildings;
 
 	const formatHeatDemand = (value: number): string => {
 		const fmt = (v: number) => formatNumber(v, { maximumFractionDigits: 0 });
@@ -112,7 +116,10 @@ export const OverviewPanel = ({ project, isDirty, onChange }: Props) => {
 						<div className="col-6">
 							<label className="form-label fw-bold">{t("overview.buildings")}</label>
 							<p className="form-control-plaintext mb-0">
-								<span className="fs-4 text-primary">{buildingCount}</span>
+								<span className={`fs-4 ${isOverLimit ? "text-danger" : "text-primary"}`}>
+									{buildingCount}
+									{maxBuildings != null && ` / ${maxBuildings}`}
+								</span>
 								<br />
 								<small className="text-muted">{t("overview.includedBuildings")}</small>
 							</p>

@@ -69,7 +69,7 @@ public class FileServiceTest {
 			))
 		);
 
-		var result = service.saveUploads(new MockMultipartFile[]{direct, zip});
+		var result = service.saveUploads(new MockMultipartFile[]{direct, zip}, -1);
 
 		assertFalse(result.isError());
 		var files = result.value();
@@ -112,10 +112,60 @@ public class FileServiceTest {
 			))
 		);
 
-		var result = service.saveUploads(new MockMultipartFile[]{zip});
+		var result = service.saveUploads(new MockMultipartFile[]{zip}, -1);
 
 		assertFalse(result.isError());
 		assertTrue(result.value().isEmpty());
+	}
+
+	@Test
+	public void testUploadSizeLimit() throws IOException {
+		var file = new MockMultipartFile(
+			"file", "a.gml", "application/gml+xml", new byte[100]);
+
+		// exactly the limit is fine
+		var ok = service.saveUploads(new MockMultipartFile[]{file}, 100);
+		assertFalse(ok.isError());
+		assertEquals(100, Files.size(ok.value().getFirst().toPath()));
+		Files.delete(ok.value().getFirst().toPath());
+
+		var tooLarge = service.saveUploads(new MockMultipartFile[]{file}, 99);
+		assertEquals(ErrorCode.UPLOAD_TOO_LARGE, tooLarge.error());
+		assertWorkDirIsEmpty();
+
+		// the limit is for all files of an upload together
+		var both = service.saveUploads(new MockMultipartFile[]{file, file}, 150);
+		assertEquals(ErrorCode.UPLOAD_TOO_LARGE, both.error());
+		assertWorkDirIsEmpty();
+	}
+
+	@Test
+	public void testUploadSizeLimitOfExtractedZip() throws IOException {
+		// highly compressible content: the archive is much smaller than
+		// its extracted files
+		var content = "a".repeat(100_000);
+		var bytes = zipOf(Map.of(
+			"a.gml", content,
+			"b.gml", content,
+			"readme.txt", content));
+		assertTrue(bytes.length < 10_000);
+		var zip = new MockMultipartFile(
+			"file", "citygml.zip", "application/zip", bytes);
+
+		var tooLarge = service.saveUploads(new MockMultipartFile[]{zip}, 150_000);
+		assertEquals(ErrorCode.UPLOAD_TOO_LARGE, tooLarge.error());
+		assertWorkDirIsEmpty();
+
+		// skipped entries do not count
+		var ok = service.saveUploads(new MockMultipartFile[]{zip}, 200_000);
+		assertFalse(ok.isError());
+		assertEquals(2, ok.value().size());
+	}
+
+	private void assertWorkDirIsEmpty() throws IOException {
+		try (var files = Files.list(workDir)) {
+			assertEquals(0, files.count());
+		}
 	}
 
 	private byte[] zipOf(Map<String, String> entries) throws IOException {

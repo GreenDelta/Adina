@@ -1,8 +1,23 @@
+/** The user types in the order of their limits; admins have no limits. */
+export const USER_TYPES = ["STARTER", "ADVANCED", "PROFESSIONAL", "ADMIN"] as const;
+
+export type UserType = (typeof USER_TYPES)[number];
+
+/** The limits of a user; without a value, there is no limit. */
+export interface UserLimits {
+	/** Connected, heated buildings in a network calculation. */
+	buildings?: number | null;
+	projects?: number | null;
+	/** Size of the uploaded files in megabytes (unpacked for ZIP archives). */
+	uploadMb?: number | null;
+}
+
 export interface User {
 	id: number;
 	name: string;
 	fullName: string;
-	isAdmin: boolean;
+	type: UserType;
+	limits?: UserLimits | null;
 	/**
 	 * The selected UI language; `null` means: not selected yet, then German is
 	 * used when it is the browser language, otherwise English.
@@ -14,7 +29,11 @@ export interface UserData {
 	name: string;
 	password?: string;
 	fullName: string;
-	isAdmin: boolean;
+	type: UserType;
+}
+
+export function isAdmin(user?: User | null): boolean {
+	return user?.type === "ADMIN";
 }
 
 export interface Credentials {

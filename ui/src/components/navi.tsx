@@ -1,5 +1,5 @@
 import React from "react";
-import { User } from "../model";
+import { User, isAdmin } from "../model";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
@@ -39,7 +39,7 @@ const MainLinks = ({ user, onLogout }: MenuProps) => {
 				<Link className="nav-link" to="/ui/projects">
 					{t("nav.projects")}
 				</Link>
-				{user.isAdmin ? (
+				{isAdmin(user) ? (
 					<Link className="nav-link" to="/ui/users">
 						{t("nav.users")}
 					</Link>

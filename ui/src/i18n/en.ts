@@ -244,10 +244,9 @@ export const en = {
 		title: "Users",
 		noUsers: "No users found.",
 		createFirst: "Create first user",
-		admin: "Admin",
 		user: "User",
 		fullName: "Full name",
-		role: "Role",
+		type: "User type",
 		edit: "Edit user",
 		delete: "Delete user",
 		createNew: "Create a new user",
@@ -265,13 +264,25 @@ export const en = {
 		fullName: "Full name",
 		password: "Password",
 		confirmPassword: "Confirm password",
-		administrator: "Administrator",
-		administratorHint:
-			"Administrators can manage users and have full access to the system.",
+		userType: "User type",
 		nameTooShort: "User name is too short",
 		passwordTooShort: "Password is too short",
 		fullNameRequired: "Full name is required",
 		passwordsMismatch: "Passwords do not match",
+	},
+	userTypes: {
+		STARTER: "Starter",
+		ADVANCED: "Advanced",
+		PROFESSIONAL: "Professional",
+		ADMIN: "Admin",
+	},
+	limits: {
+		title: "User type and limits",
+		userType: "User type",
+		buildings: "Connected, heated buildings per calculation",
+		projects: "Projects",
+		upload: "Size of the uploaded files (unpacked)",
+		unlimited: "unlimited",
 	},
 	settings: {
 		title: "Settings",
@@ -293,6 +304,8 @@ export const en = {
 		TASK_FAILED: "The task failed.",
 		TOO_MANY_TASKS:
 			"The server is currently busy. Please try again later.",
+		TASK_ALREADY_RUNNING:
+			"There is already a running task for you. Please wait until it is finished.",
 		USER_NOT_FOUND: "The user could not be found.",
 		INVALID_USER_DATA: "The user data is invalid.",
 		USER_NAME_EXISTS: "Another user with this name already exists.",
@@ -308,6 +321,12 @@ export const en = {
 		PROJECT_COPY_FAILED: "The project could not be copied.",
 		NO_UPDATE_SELECTED: "No update was selected.",
 		UPLOAD_FAILED: "The uploaded files could not be saved.",
+		UPLOAD_TOO_LARGE:
+			"The uploaded files are too large for your user type. You find the limits in your account.",
+		TOO_MANY_PROJECTS:
+			"You have reached the maximum number of projects for your user type. You find the limits in your account.",
+		PROJECT_AREA_TOO_LARGE:
+			"The buildings are too far apart. The area of a project can be at most 10 km wide and 10 km high.",
 		NO_VALID_FILES: "No valid files were provided.",
 		INVALID_BUILDING_DATA: "The building data is missing or invalid.",
 		NO_CLIMATE_REGION: "The project does not have a climate region.",
@@ -316,6 +335,8 @@ export const en = {
 		SOLUTION_NOT_FOUND: "The solution could not be found.",
 		SOLUTION_IMAGE_NOT_FOUND: "The solution image could not be found.",
 		CALCULATION_FAILED: "The solution could not be calculated.",
+		TOO_MANY_BUILDINGS:
+			"There are too many connected, heated buildings for your user type. You find the limits in your account.",
 		EXPORT_FAILED: "The export failed.",
 	},
 };

@@ -3,6 +3,8 @@ package com.greendelta.bioheating.io.citygml;
 import com.greendelta.bioheating.io.CoordinateTransformer;
 import com.greendelta.bioheating.model.GeoMap;
 import com.greendelta.bioheating.model.Street;
+import com.greendelta.bioheating.services.CodedException;
+import com.greendelta.bioheating.services.ErrorCode;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -34,6 +36,15 @@ public class OsmStreetFetch {
 
 	private Res<Void> doIt() {
 		log.info("Fetching streets from OSM");
+
+		// a too large area is a problem of the user data, so that this is
+		// reported with its own error code
+		if (OsmBounds.isTooLarge(OsmBounds.envelopeOf(map))) {
+			throw new CodedException(
+				ErrorCode.PROJECT_AREA_TOO_LARGE,
+				"the area of the buildings is larger than "
+					+ OsmBounds.MAX_EXTENT + " m");
+		}
 
 		// initialize the projector
 		var transRes = CoordinateTransformer.fromWgs84To(map.crs());
@@ -89,32 +100,10 @@ public class OsmStreetFetch {
 		return added;
 	}
 
-	/// Fetch streets from OSM. Trys several times if it failes (the OSM servers
-	/// block requests, when there are too many of them at the same time).
 	private Res<List<OsmStreet>> fetchStreets(OsmBounds bounds) {
 		try (var client = OsmClient.getDefault()) {
-			int trial = 0;
-			do {
-				if (trial > 0) {
-					log.warn(
-						"Fetching OSM streets in trial {} failed; " +
-							"waiting for next trial",
-						trial
-					);
-					try {
-						Thread.sleep(1000);
-					} catch (InterruptedException e) {
-						Thread.currentThread().interrupt();
-						return Res.error("Waiting for OSM fetch was interrupted", e);
-					}
-				}
-
-				trial++;
-				log.info("Fetch OSM streets for bounds={}; trial={}", bounds, trial);
-				var res = client.queryStreets(bounds);
-				if (res.isOk()) return res;
-			} while (trial < 10);
-			return Res.error("Failed to fetch OSM streets after several trials");
+			log.info("Fetch OSM streets for bounds={}", bounds);
+			return client.queryStreets(bounds);
 		} catch (Exception e) {
 			return Res.error("Failed to fetch OSM streets", e);
 		}

@@ -14,9 +14,51 @@ export const AccountPage = () => {
 			<UserForm />
 			<div className="row justify-content-center mt-4">
 				<div className="col-12 col-md-8 col-lg-6">
+					<LimitsTable />
+				</div>
+			</div>
+			<div className="row justify-content-center mt-4">
+				<div className="col-12 col-md-8 col-lg-6">
 					<LanguageSettings />
 				</div>
 			</div>
+		</>
+	);
+};
+
+/// The user type and the limits of the current user.
+const LimitsTable = () => {
+	const { t } = useTranslation();
+	const [user] = useOutletContext<[User]>();
+	const limits = user.limits;
+	const valueOf = (limit?: number | null, unit?: string) =>
+		limit == null
+			? t("limits.unlimited")
+			: unit ? `${limit} ${unit}` : `${limit}`;
+
+	return (
+		<>
+			<h5 className="border-bottom pb-2">{t("limits.title")}</h5>
+			<table className="table table-sm table-borderless">
+				<tbody>
+					<tr>
+						<td>{t("limits.userType")}</td>
+						<td className="text-end">{t(`userTypes.${user.type}`)}</td>
+					</tr>
+					<tr>
+						<td>{t("limits.buildings")}</td>
+						<td className="text-end">{valueOf(limits?.buildings)}</td>
+					</tr>
+					<tr>
+						<td>{t("limits.projects")}</td>
+						<td className="text-end">{valueOf(limits?.projects)}</td>
+					</tr>
+					<tr>
+						<td>{t("limits.upload")}</td>
+						<td className="text-end">{valueOf(limits?.uploadMb, "MB")}</td>
+					</tr>
+				</tbody>
+			</table>
 		</>
 	);
 };

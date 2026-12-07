@@ -245,10 +245,9 @@ export const de: Messages = {
 		title: "Benutzer",
 		noUsers: "Keine Benutzer gefunden.",
 		createFirst: "Ersten Benutzer anlegen",
-		admin: "Admin",
 		user: "Benutzer",
 		fullName: "Vollständiger Name",
-		role: "Rolle",
+		type: "Nutzertyp",
 		edit: "Benutzer bearbeiten",
 		delete: "Benutzer löschen",
 		createNew: "Neuen Benutzer anlegen",
@@ -266,13 +265,25 @@ export const de: Messages = {
 		fullName: "Vollständiger Name",
 		password: "Passwort",
 		confirmPassword: "Passwort bestätigen",
-		administrator: "Administrator",
-		administratorHint:
-			"Administratoren können Benutzer verwalten und haben vollen Zugriff auf das System.",
+		userType: "Nutzertyp",
 		nameTooShort: "Der Benutzername ist zu kurz",
 		passwordTooShort: "Das Passwort ist zu kurz",
 		fullNameRequired: "Der vollständige Name ist erforderlich",
 		passwordsMismatch: "Die Passwörter stimmen nicht überein",
+	},
+	userTypes: {
+		STARTER: "Basis",
+		ADVANCED: "Erweitert",
+		PROFESSIONAL: "Professionell",
+		ADMIN: "Admin",
+	},
+	limits: {
+		title: "Nutzertyp und Grenzen",
+		userType: "Nutzertyp",
+		buildings: "Angeschlossene, beheizte Gebäude je Berechnung",
+		projects: "Projekte",
+		upload: "Größe der hochgeladenen Dateien (entpackt)",
+		unlimited: "unbegrenzt",
 	},
 	settings: {
 		title: "Einstellungen",
@@ -292,6 +303,8 @@ export const de: Messages = {
 		TASK_FAILED: "Die Aufgabe ist fehlgeschlagen.",
 		TOO_MANY_TASKS:
 			"Der Server ist gerade ausgelastet. Bitte versuchen Sie es später erneut.",
+		TASK_ALREADY_RUNNING:
+			"Für Sie läuft bereits eine Aufgabe. Bitte warten Sie, bis sie abgeschlossen ist.",
 		USER_NOT_FOUND: "Der Benutzer wurde nicht gefunden.",
 		INVALID_USER_DATA: "Die Benutzerdaten sind ungültig.",
 		USER_NAME_EXISTS: "Ein anderer Benutzer mit diesem Namen existiert bereits.",
@@ -308,6 +321,12 @@ export const de: Messages = {
 		PROJECT_IMPORT_FAILED:
 			"Die hochgeladenen Dateien konnten nicht importiert werden.",
 		UPLOAD_FAILED: "Die hochgeladenen Dateien konnten nicht gespeichert werden.",
+		UPLOAD_TOO_LARGE:
+			"Die hochgeladenen Dateien sind zu groß für Ihren Nutzertyp. Die Grenzen finden Sie in Ihrem Konto.",
+		TOO_MANY_PROJECTS:
+			"Sie haben die maximale Anzahl an Projekten für Ihren Nutzertyp erreicht. Die Grenzen finden Sie in Ihrem Konto.",
+		PROJECT_AREA_TOO_LARGE:
+			"Die Gebäude liegen zu weit auseinander. Das Gebiet eines Projekts darf höchstens 10 km breit und 10 km hoch sein.",
 		NO_VALID_FILES: "Es wurden keine gültigen Dateien übermittelt.",
 		INVALID_BUILDING_DATA: "Die Gebäudedaten fehlen oder sind ungültig.",
 		NO_CLIMATE_REGION: "Dem Projekt ist keine Klimaregion zugeordnet.",
@@ -316,6 +335,8 @@ export const de: Messages = {
 		SOLUTION_NOT_FOUND: "Die Lösung wurde nicht gefunden.",
 		SOLUTION_IMAGE_NOT_FOUND: "Das Bild der Lösung wurde nicht gefunden.",
 		CALCULATION_FAILED: "Die Lösung konnte nicht berechnet werden.",
+		TOO_MANY_BUILDINGS:
+			"Es sind zu viele beheizte Gebäude angeschlossen für Ihren Nutzertyp. Die Grenzen finden Sie in Ihrem Konto.",
 		EXPORT_FAILED: "Der Export ist fehlgeschlagen.",
 	},
 };
