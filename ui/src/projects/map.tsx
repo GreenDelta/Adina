@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import * as L from "leaflet";
-import { GeoFeature, GeoMap, isBuilding } from "../model";
+import { GeoFeature, GeoMap, isBuilding, isStreet } from "../model";
 import { DeleteIcon } from "../components/icons";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
@@ -14,6 +14,7 @@ interface MapProps {
 }
 
 export const Map: React.FC<MapProps> = ({ data, onSelect, onChange }) => {
+
 	const { t } = useTranslation();
 	const divRef = useRef<HTMLDivElement>(null);
 	const isDrawingRef = useRef(false);
@@ -28,9 +29,11 @@ export const Map: React.FC<MapProps> = ({ data, onSelect, onChange }) => {
 		handleSelect,
 		onChange,
 	);
+
 	const selectedCount = data.features.filter(feature =>
 		selection.has(feature.properties?.id)
 	).length;
+
 	useMapInteractions(
 		mapRef,
 		layerRef,
@@ -39,8 +42,10 @@ export const Map: React.FC<MapProps> = ({ data, onSelect, onChange }) => {
 		isLassoingRef,
 		suppressNextMapClickRef,
 	);
-	useFeatureStyling(layerRef, selection);
+
+	useFeatureStyling(mapRef, layerRef, selection);
 	usePolygonDrawing(mapRef, layerRef, data, handleSelect, isDrawingRef, onChange);
+
 	return (
 		<div style={{ position: "relative", width: "100%", height: 750 }}>
 			<div ref={divRef} style={{ width: "100%", height: "100%" }} />
@@ -79,7 +84,6 @@ export const Map: React.FC<MapProps> = ({ data, onSelect, onChange }) => {
 		</div>
 	);
 };
-
 
 function useFeatureSelection(onSelect: (fs: GeoFeature[]) => void) {
 	const [selection, setSelection] = useState<Set<any>>(new Set());
@@ -141,7 +145,7 @@ function useLeafletMap(
 
 			// add the GeoJSON layer
 			const layer = L.geoJSON(data.features || [], {
-				style: feature => styleOf(feature, selection),
+				style: feature => styleOf(feature, selection, MIN_STREET_WEIGHT),
 			}).addTo(map);
 			layerRef.current = layer;
 			const bounds = layer.getBounds();
@@ -239,15 +243,28 @@ function useMapInteractions(
 	}, [handleSelect, isDrawingRef, isLassoingRef, suppressNextMapClickRef]);
 }
 
-
+/// Applies the styles of the features when the selection or the zoom level
+/// changes; the line width of the streets depends on the zoom level.
 function useFeatureStyling(
+	mapRef: React.RefObject<L.Map | null>,
 	layerRef: React.RefObject<L.GeoJSON | null>,
 	selection: Set<any>,
 ) {
 	useEffect(() => {
-		if (layerRef.current) {
-			layerRef.current.setStyle(feature => styleOf(feature, selection));
+		const map = mapRef.current;
+		const layer = layerRef.current;
+		if (!map || !layer) {
+			return;
 		}
+		const applyStyles = () => {
+			const streetWeight = streetWeightOf(map);
+			layer.setStyle(feature => styleOf(feature, selection, streetWeight));
+		};
+		applyStyles();
+		map.on("zoomend", applyStyles);
+		return () => {
+			map.off("zoomend", applyStyles);
+		};
 	}, [selection]);
 }
 
@@ -413,16 +430,45 @@ function polygonAreaOf(layer: L.Polygon): number {
 		: 0;
 }
 
-function styleOf(feature: any, ids: Set<any>) {
+/// The width of a street on the ground, in meters. When zooming in, streets
+/// are drawn with this width so that they are easier to select.
+const STREET_WIDTH = 5;
+
+/// The limits of the line width of a street, in pixels.
+const MIN_STREET_WEIGHT = 2;
+const MAX_STREET_WEIGHT = 14;
+
+/// From this line width on, in pixels, streets are drawn transparent so that
+/// they do not hide the aerial image.
+const TRANSPARENT_STREET_WEIGHT = 8;
+
+/// The line width of a street in pixels at the current zoom level of the map.
+function streetWeightOf(map: L.Map): number {
+	const zoom = map.getZoom();
+	if (typeof zoom !== "number") {
+		return MIN_STREET_WEIGHT; // the view of the map is not set yet
+	}
+	// the resolution of the Web Mercator tiles: the equator has a length of
+	// 40075 km and is mapped to 256 pixels at zoom level 0
+	const latitude = (map.getCenter().lat * Math.PI) / 180;
+	const metersPerPixel =
+		(40075016.686 * Math.cos(latitude)) / Math.pow(2, zoom + 8);
+	const weight = STREET_WIDTH / metersPerPixel;
+	return Math.min(MAX_STREET_WEIGHT, Math.max(MIN_STREET_WEIGHT, weight));
+}
+
+function styleOf(feature: any, ids: Set<any>, streetWeight: number) {
 	const f = feature as GeoFeature;
 	const id = f.properties?.id;
 	const isSelected = id && ids.has(id);
 	const color = isSelected ? "#fff59d" : colorOf(f);
-	const weight = isSelected ? 3 : 2;
+	const baseWeight = isStreet(f) ? streetWeight : 2;
+	const isTransparent =
+		isStreet(f) && streetWeight >= TRANSPARENT_STREET_WEIGHT;
 	return {
 		fillColor: color,
-		weight,
-		opacity: 1,
+		weight: isSelected ? baseWeight + 1 : baseWeight,
+		opacity: isTransparent ? 0.6 : 1,
 		color: color,
 		dashArray: "",
 		fillOpacity: isSelected ? 0.8 : 0.5,
