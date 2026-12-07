@@ -38,7 +38,7 @@ function networkStatusToProps(status: NetworkStatus): BuildingProps {
 		case "supply":
 			return { isHeated: false, isIncluded: false, isSupplyCenter: true };
 		case "connected":
-			return { isIncluded: true, isSupplyCenter: false };
+			return { isHeated: true, isIncluded: true, isSupplyCenter: false };
 		case "excluded":
 			return { isIncluded: false, isSupplyCenter: false };
 	}
