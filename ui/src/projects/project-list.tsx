@@ -3,14 +3,29 @@ import {
 	Link,
 	NavigateFunction,
 	useLoaderData,
+	useLocation,
 	useNavigate,
 } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { ProjectInfo } from "../model";
-import { AddIcon, DeleteIcon, EditIcon } from "../components/icons";
+import {
+	AddIcon,
+	CopyIcon,
+	DeleteIcon,
+	EditIcon,
+} from "../components/icons";
 import * as api from "../api";
 import { FluidBreadcrumbRow } from "../components/navi";
+import { TaskPanel } from "../components/tasks";
 import errors from "../components/errors";
+
+const LIST_URL = "/ui/projects";
+
+/// A running server task that copies a project.
+interface CopyTask {
+	taskId: string;
+	project: ProjectInfo;
+}
 
 interface ProjectListContext {
 	navigate: NavigateFunction;
@@ -18,12 +33,34 @@ interface ProjectListContext {
 	deletable: ProjectInfo | null;
 	setDeletable: (p: ProjectInfo) => void;
 	onDelete: (b: boolean) => void;
+	copyTask: CopyTask | null;
+	onCopy: (p: ProjectInfo) => void;
 }
 
 function useProjectListContext(): ProjectListContext {
+	const { t } = useTranslation();
 	const navigate = useNavigate();
 	const projects: ProjectInfo[] = useLoaderData();
 	const [deletable, setDeletable] = React.useState<ProjectInfo | null>(null);
+	const [copyTask, setCopyTask] = React.useState<CopyTask | null>(null);
+	// a ref, so that a double click does not start two copies before the
+	// component is rendered again
+	const isCopying = React.useRef(false);
+
+	const onCopy = async (p: ProjectInfo) => {
+		if (isCopying.current) {
+			return;
+		}
+		isCopying.current = true;
+		const name = t("projects.copyName", { name: p.name });
+		const res = await api.copyProject(p.id, name);
+		isCopying.current = false;
+		if (res.isErr) {
+			errors.navigate(navigate, "loadErrors.copyProject", res);
+			return;
+		}
+		setCopyTask({ taskId: res.value.id, project: p });
+	};
 
 	const onDelete = (b: boolean) => {
 		if (!b || !deletable) {
@@ -49,12 +86,26 @@ function useProjectListContext(): ProjectListContext {
 		deletable,
 		setDeletable,
 		onDelete,
+		copyTask,
+		onCopy,
 	};
 }
 
+/// The list of the projects of the user. Each navigation to the list has a
+/// new location key, also when the list is already shown. With this key the
+/// state of the list is reset: when a copy task is ready, it navigates to the
+/// list again, which reloads the projects and replaces the task panel.
 export const ProjectList = () => {
+	const { key } = useLocation();
+	return <ProjectListPage key={key} />;
+};
+
+const ProjectListPage = () => {
 	const { t } = useTranslation();
 	const ctx = useProjectListContext();
+	if (ctx.copyTask) {
+		return <CopyTaskPanel task={ctx.copyTask} />;
+	}
 	const content = !ctx.projects || ctx.projects.length === 0
 		? <NoContentPanel ctx={ctx} />
 		: <ProjectTable ctx={ctx} />;
@@ -78,6 +129,34 @@ export const ProjectList = () => {
 };
 
 type Props = { ctx: ProjectListContext };
+
+const CopyTaskPanel = ({ task }: { task: CopyTask }) => {
+	const { t } = useTranslation();
+	return (
+		<div className="container-fluid">
+			<FluidBreadcrumbRow
+				active={task.project.name}
+				path={[
+					["/", t("common.home")],
+					[LIST_URL, t("projects.title")],
+				]}
+			/>
+			<div className="row justify-content-center">
+				<div className="col-12 col-md-10 col-lg-8 mt-4">
+					<TaskPanel
+						taskId={task.taskId}
+						message={t("projects.copyingMessage", {
+							name: task.project.name,
+						})}
+						getTargetUrl={() => LIST_URL}
+						// the list is already in the history
+						replace
+					/>
+				</div>
+			</div>
+		</div>
+	);
+};
 
 const NoContentPanel = ({ ctx }: Props) => {
 	const { t } = useTranslation();
@@ -109,6 +188,9 @@ const ProjectTable = ({ ctx }: Props) => {
 					<EditIcon
 						onClick={() => ctx.navigate(`/ui/projects/${p.id}`)}
 						tooltip={t("projects.edit")} />
+					<CopyIcon
+						onClick={() => ctx.onCopy(p)}
+						tooltip={t("projects.copy")} />
 					<DeleteIcon
 						color="#dc3545"
 						onClick={() => ctx.setDeletable(p)}

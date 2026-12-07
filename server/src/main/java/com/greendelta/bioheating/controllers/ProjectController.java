@@ -146,6 +146,26 @@ public class ProjectController {
 		});
 	}
 
+	/// Copies a project in a background task. The name of the copy is provided
+	/// by the client so that it is in the language of the user.
+	@PostMapping("/{id}/copy")
+	public ResponseEntity<?> copyProject(
+		Authentication auth,
+		@PathVariable long id,
+		@RequestBody CopyRequest data
+	) {
+		var user = users.getCurrentUser(auth).orElse(null);
+		if (user == null)
+			return Http.unauthorized();
+		var project = projects.getProject(user, id).orElse(null);
+		if (project == null)
+			return Http.notFound(ErrorCode.PROJECT_NOT_FOUND, "project not found: " + id);
+		var task = Task.of(user, TaskType.PROJECT_COPY, () ->
+			projects.copy(project, data.name())
+				.then(copy -> Res.ok(ProjectInfo.of(copy))));
+		return Http.ok(tasks.schedule(task));
+	}
+
 	/// Updates the data of a project in a background task, see `ProjectUpdate`.
 	/// The update steps are optional but at least one has to be selected.
 	@PostMapping("/{id}/data-update")
@@ -233,6 +253,9 @@ public class ProjectController {
 		return project == null
 			? Http.notFound(ErrorCode.PROJECT_NOT_FOUND, "project not found: " + id)
 			: fn.apply(project);
+	}
+
+	public record CopyRequest(String name) {
 	}
 
 	public record ProjectInfo(long id, String name, String description) {

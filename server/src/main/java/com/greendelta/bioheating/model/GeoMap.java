@@ -9,9 +9,11 @@ import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.openlca.commons.Copyable;
+
 @Entity
 @Table(name = "tbl_maps")
-public class GeoMap extends BaseEntity {
+public class GeoMap extends BaseEntity implements Copyable<GeoMap> {
 
 	@Column(name = "crs")
 	private String crs;
@@ -39,5 +41,17 @@ public class GeoMap extends BaseEntity {
 
 	public List<Street> streets() {
 		return streets;
+	}
+
+	@Override
+	public GeoMap copy() {
+		var copy = new GeoMap().crs(crs);
+		for (var b : buildings) {
+			copy.buildings.add(b.copy());
+		}
+		for (var s : streets) {
+			copy.streets.add(s.copy());
+		}
+		return copy;
 	}
 }

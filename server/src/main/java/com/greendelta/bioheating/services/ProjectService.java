@@ -45,6 +45,20 @@ public class ProjectService {
 		}
 	}
 
+	/// Stores a copy of the given project under the given name.
+	public Res<Project> copy(Project project, String name) {
+		if (project == null) return Res.error("no project given");
+		try {
+			var copy = project.copy();
+			if (name != null && !name.isBlank()) {
+				copy.name(name.strip());
+			}
+			return Res.ok(db.insert(copy));
+		} catch (Exception e) {
+			return Res.error("failed to copy project", e);
+		}
+	}
+
 	public Res<Project> updateProject(Project project) {
 		if (project == null) return Res.error("project is null");
 		try {

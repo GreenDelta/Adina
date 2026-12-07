@@ -5,10 +5,11 @@ import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import org.locationtech.jts.geom.Coordinate;
+import org.openlca.commons.Copyable;
 
 @Entity
 @Table(name = "tbl_streets")
-public class Street extends BaseEntity {
+public class Street extends BaseEntity implements Copyable<Street> {
 
 	@Column(name = "name")
 	private String name;
@@ -59,5 +60,14 @@ public class Street extends BaseEntity {
 	public Street osmId(long osmId) {
 		this.osmId = osmId;
 		return this;
+	}
+
+	@Override
+	public Street copy() {
+		return new Street()
+			.name(name)
+			.coordinates(CoordinateConverter.copyOf(coordinates))
+			.isExcluded(isExcluded)
+			.osmId(osmId);
 	}
 }

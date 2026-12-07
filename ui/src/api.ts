@@ -254,6 +254,18 @@ export async function deleteProject(id: number): Promise<Res<boolean>> {
 	});
 }
 
+/// Starts a server task that copies the project; `name` is the name of the
+/// copy.
+export async function copyProject(
+	id: number,
+	name: string,
+): Promise<Res<TaskState>> {
+	return getJson<TaskState>(
+		`/api/projects/${id}/copy`,
+		jsonRequest("POST", { name }),
+	);
+}
+
 export async function updateProject(
 	project: Project,
 ): Promise<Res<ProjectInfo>> {

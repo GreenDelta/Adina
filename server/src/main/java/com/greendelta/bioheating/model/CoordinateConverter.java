@@ -39,4 +39,16 @@ public class CoordinateConverter
 		}
 		return cs;
 	}
+
+	static Coordinate[] copyOf(Coordinate[] cs) {
+		if (cs == null)
+			return null;
+		var copy = new Coordinate[cs.length];
+		for (int i = 0; i < cs.length; i++) {
+			copy[i] = cs[i] != null
+				? cs[i].copy()
+				: null;
+		}
+		return copy;
+	}
 }

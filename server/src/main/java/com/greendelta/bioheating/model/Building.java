@@ -7,6 +7,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 import org.locationtech.jts.geom.Coordinate;
+import org.openlca.commons.Copyable;
 
 /// A building in the project map.
 ///
@@ -27,7 +28,7 @@ import org.locationtech.jts.geom.Coordinate;
 /// but it is still part of the network layout as the tree root.
 @Entity
 @Table(name = "tbl_buildings")
-public class Building extends BaseEntity {
+public class Building extends BaseEntity implements Copyable<Building> {
 
 	@Column(name = "name")
 	private String name;
@@ -290,6 +291,32 @@ public class Building extends BaseEntity {
 	public Building warmWaterFraction(double warmWaterFraction) {
 		this.warmWaterFraction = warmWaterFraction;
 		return this;
+	}
+
+	@Override
+	public Building copy() {
+		return new Building()
+			.name(name)
+			.cityId(cityId)
+			.coordinates(CoordinateConverter.copyOf(coordinates))
+			.roofType(roofType)
+			.functionCode(functionCode)
+			.functionLabel(functionLabel)
+			.type(type)
+			.constructionAge(constructionAge)
+			.height(height)
+			.groundArea(groundArea)
+			.country(country)
+			.locality(locality)
+			.postalCode(postalCode)
+			.street(street)
+			.streetNumber(streetNumber)
+			.heatDemand(heatDemand)
+			.peakLoad(peakLoad)
+			.warmWaterFraction(warmWaterFraction)
+			.isHeated(isHeated)
+			.isSupplyCenter(isSupplyCenter)
+			.isIncluded(isIncluded);
 	}
 
 	@Override

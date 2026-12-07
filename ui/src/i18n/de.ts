@@ -71,6 +71,7 @@ export const de: Messages = {
 		user: "Der Benutzer konnte nicht geladen werden",
 		users: "Die Benutzer konnten nicht geladen werden",
 		deleteProject: "Das Projekt konnte nicht gelöscht werden",
+		copyProject: "Das Projekt konnte nicht kopiert werden",
 		deleteUser: "Der Benutzer konnte nicht gelöscht werden",
 	},
 	tasks: {
@@ -84,6 +85,9 @@ export const de: Messages = {
 		noProjects: "Sie haben noch keine Projekte angelegt.",
 		createFirst: "Erstes Projekt anlegen",
 		edit: "Projekt bearbeiten",
+		copy: "Projekt kopieren",
+		copyName: "{{name}} (Kopie)",
+		copyingMessage: "Projekt „{{name}}“ wird kopiert...",
 		delete: "Projekt löschen",
 		createNew: "Neues Projekt anlegen",
 		deleteTitle: "Projekt löschen?",
@@ -299,6 +303,7 @@ export const de: Messages = {
 		PROJECT_SAVE_FAILED: "Das Projekt konnte nicht gespeichert werden.",
 		PROJECT_DELETE_FAILED: "Das Projekt konnte nicht gelöscht werden.",
 		PROJECT_UPDATE_FAILED: "Das Projekt konnte nicht aktualisiert werden.",
+		PROJECT_COPY_FAILED: "Das Projekt konnte nicht kopiert werden.",
 		NO_UPDATE_SELECTED: "Es wurde keine Aktualisierung ausgewählt.",
 		PROJECT_IMPORT_FAILED:
 			"Die hochgeladenen Dateien konnten nicht importiert werden.",

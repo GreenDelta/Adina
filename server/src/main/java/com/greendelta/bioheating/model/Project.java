@@ -1,5 +1,7 @@
 package com.greendelta.bioheating.model;
 
+import org.openlca.commons.Copyable;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -10,7 +12,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "tbl_projects")
-public class Project extends BaseEntity {
+public class Project extends BaseEntity implements Copyable<Project> {
 
 	@Column(name = "name")
 	private String name;
@@ -73,6 +75,16 @@ public class Project extends BaseEntity {
 	public Project climateRegion(ClimateRegion climateRegion) {
 		this.climateRegion = climateRegion;
 		return this;
+	}
+
+	@Override
+	public Project copy() {
+		return new Project()
+			.name(name)
+			.description(description)
+			.user(user)
+			.climateRegion(climateRegion)
+			.map(map != null ? map.copy() : null);
 	}
 
 	@Override

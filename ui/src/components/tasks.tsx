@@ -9,9 +9,17 @@ interface Props {
 	taskId: string;
 	message: string;
 	getTargetUrl: (result: any) => string;
+	/// Replace the current history entry instead of adding a new one when
+	/// navigating to the target URL.
+	replace?: boolean;
 }
 
-export const TaskPanel = ({ taskId, message, getTargetUrl }: Props) => {
+export const TaskPanel = ({
+	taskId,
+	message,
+	getTargetUrl,
+	replace,
+}: Props) => {
 	const [state, setState] = useState<TaskState | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const timeoutRef = useRef<any>(null);
@@ -56,7 +64,7 @@ export const TaskPanel = ({ taskId, message, getTargetUrl }: Props) => {
 	useEffect(() => {
 		if (state && state.status === TaskStatus.READY) {
 			const targetUrl = getTargetUrl(state.result);
-			navigate(targetUrl);
+			navigate(targetUrl, { replace });
 		}
 	}, [state]);
 
