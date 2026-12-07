@@ -22,7 +22,10 @@ public class OsmStreetFetch {
 
 	/// Fetches the streets within the bounds of the buildings of the given map
 	/// and adds the streets with an OSM ID that is not yet contained in the
-	/// map. Existing streets are not changed or removed.
+	/// map. Existing streets are not changed or removed. The fetched streets
+	/// are split at their junctions, so that the parts of a street between
+	/// two junctions can be excluded separately; the parts of a street have
+	/// the same OSM ID.
 	public static Res<Void> into(GeoMap map) {
 		return map == null || map.buildings().isEmpty()
 			? Res.error("no buildings found")
@@ -46,10 +49,12 @@ public class OsmStreetFetch {
 		// fetch the streets within these bounds
 		var osm = fetchStreets(bounds.value());
 		if (osm.isError()) return osm.wrapError("Failed to fetch OSM streets");
-		var streets = osm.value();
+		var streets = OsmStreet.splitAtJunctions(osm.value());
 
 		// convert the streets and add the new ones
-		log.info("Fetched {} streets; convert them", streets.size());
+		log.info(
+			"Fetched {} streets, split into {} parts; convert them",
+			osm.value().size(), streets.size());
 		var converted = new ArrayList<Street>(streets.size());
 		for (var s : streets) {
 			var geometry = s.geometry();
@@ -68,7 +73,8 @@ public class OsmStreetFetch {
 	}
 
 	/// Adds the streets with an OSM ID that is not yet contained in the map and
-	/// returns the number of added streets. This is package-private for testing.
+	/// returns the number of added streets. A street with a new OSM ID is added
+	/// with all of its parts. This is package-private for testing.
 	static int addNew(GeoMap map, List<Street> streets) {
 		var known = new HashSet<Long>();
 		for (var street : map.streets()) {
@@ -76,7 +82,7 @@ public class OsmStreetFetch {
 		}
 		int added = 0;
 		for (var street : streets) {
-			if (!known.add(street.osmId())) continue;
+			if (known.contains(street.osmId())) continue;
 			map.streets().add(street);
 			added++;
 		}
