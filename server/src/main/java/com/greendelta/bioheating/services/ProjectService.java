@@ -3,14 +3,22 @@ package com.greendelta.bioheating.services;
 import com.greendelta.bioheating.model.Database;
 import com.greendelta.bioheating.model.Project;
 import com.greendelta.bioheating.model.User;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.openlca.commons.Res;
+import org.openlca.commons.Strings;
 import org.springframework.stereotype.Service;
 
 @Service
 public class ProjectService {
+
+	/// Orders projects by name in natural order; projects with the same name
+	/// are ordered by ID, so that the order is stable.
+	static final Comparator<Project> BY_NAME = Comparator
+		.<Project, String>comparing(Project::name, Strings::compareNatural)
+		.thenComparingLong(Project::id);
 
 	private final Database db;
 
@@ -24,6 +32,7 @@ public class ProjectService {
 			.getAll(Project.class)
 			.stream()
 			.filter(p -> Objects.equals(p.user(), user))
+			.sorted(BY_NAME)
 			.toList();
 	}
 
