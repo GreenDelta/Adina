@@ -7,6 +7,12 @@ import java.util.function.IntSupplier;
 /// estimated from the geometry with `estimateFrom`, but neither the height nor
 /// the ground area is known, the number of heated neighbors decides, and
 /// without neighbors it is a SINGLE_FAMILY house.
+///
+/// OTHER is the type of buildings that are not covered by the prediction
+/// model, for example buildings that are not residential buildings. The heat
+/// demand and the peak load of such a building are never estimated, they can
+/// only be provided as values (see `isEstimable`). The type is also never the
+/// result of an estimation from the geometry.
 public enum BuildingType {
 	HIGH_RISE(1),
 	MULTI_FAMILY_SMALL(2),
@@ -17,7 +23,8 @@ public enum BuildingType {
 	END_TERRACE(7),
 	MID_TERRACE(8),
 	HOUSE_GROUP(9),
-	MULTI_GENERATION(10);
+	MULTI_GENERATION(10),
+	OTHER(11);
 
 	private final int code;
 
@@ -36,9 +43,17 @@ public enum BuildingType {
 		return MULTI_GENERATION;
 	}
 
+	/// Returns `true` when the heat demand and the peak load of buildings of
+	/// this type can be estimated with the prediction model. The model is
+	/// trained with data of the types with the codes 1 to 10 only.
+	public boolean isEstimable() {
+		return this != OTHER;
+	}
+
 	/// Returns the default height in m of the respective building type. The
 	/// default height and ground area of a type are chosen so that
-	/// `estimateFrom` classifies them again as that type.
+	/// `estimateFrom` classifies them again as that type; except for OTHER,
+	/// which is never estimated from the geometry.
 	public double defaultHeight() {
 		return switch (this) {
 			case HIGH_RISE -> 30;
@@ -50,7 +65,8 @@ public enum BuildingType {
 			     END_TERRACE,
 			     MID_TERRACE,
 			     HOUSE_GROUP,
-			     MULTI_GENERATION -> 8;
+			     MULTI_GENERATION,
+			     OTHER -> 8;
 		};
 	}
 
@@ -62,7 +78,7 @@ public enum BuildingType {
 			case MULTI_FAMILY_MEDIUM -> 300;
 			case MULTI_FAMILY_LARGE -> 500;
 			case BUILDING_PART -> 20;
-			case SINGLE_FAMILY, HOUSE_GROUP -> 100;
+			case SINGLE_FAMILY, HOUSE_GROUP, OTHER -> 100;
 			case END_TERRACE -> 90;
 			case MID_TERRACE -> 80;
 			case MULTI_GENERATION -> 200;
@@ -75,7 +91,8 @@ public enum BuildingType {
 
 	/// Tries to estimate the building type from the given attribute values.
 	/// Values `<= 0` or `null` are interpreted as _not provided_ and ignored or
-	/// handled as default.
+	/// handled as default. The result is always a type of the prediction model,
+	/// never OTHER.
 	public static BuildingType estimateFrom(
 		double height, double groundArea, IntSupplier neighborCount
 	) {

@@ -26,6 +26,7 @@ import com.greendelta.bioheating.model.Project;
 import com.greendelta.bioheating.model.User;
 import com.greendelta.bioheating.model.client.ClientProject;
 import com.greendelta.bioheating.model.client.GeoFeature;
+import com.greendelta.bioheating.predict.BoostPredictor;
 import com.greendelta.bioheating.services.ErrorCode;
 import com.greendelta.bioheating.services.FileService;
 import com.greendelta.bioheating.services.ModelService;
@@ -259,6 +260,9 @@ public class ProjectController {
 			data.applyOn(building);
 			if (!building.isHeated()) {
 				return Http.badRequest(ErrorCode.BUILDING_NOT_HEATED);
+			}
+			if (!BoostPredictor.canEstimate(building)) {
+				return Http.badRequest(ErrorCode.BUILDING_TYPE_NOT_ESTIMABLE);
 			}
 
 			var result = model.predictor().predict(project.climateRegion(), building);

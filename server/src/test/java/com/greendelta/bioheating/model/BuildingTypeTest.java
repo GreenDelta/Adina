@@ -1,6 +1,9 @@
 package com.greendelta.bioheating.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +21,35 @@ class BuildingTypeTest {
 		assertEquals(BuildingType.HIGH_RISE, BuildingType.fromCode(1));
 		assertEquals(BuildingType.HOUSE_GROUP, BuildingType.fromCode(9));
 		assertEquals(BuildingType.MULTI_GENERATION, BuildingType.fromCode(10));
+	}
+
+	@Test
+	void testOtherIsNotEstimable() {
+		assertEquals(11, BuildingType.OTHER.code());
+		assertEquals(BuildingType.OTHER, BuildingType.fromCode(11));
+		for (var type : BuildingType.values()) {
+			assertEquals(type != BuildingType.OTHER, type.isEstimable(), type.name());
+		}
+		assertFalse(BuildingType.OTHER.isEstimable());
+		assertTrue(BuildingType.OTHER.defaultHeight() > 0);
+		assertTrue(BuildingType.OTHER.defaultGroundArea() > 0);
+	}
+
+	/// OTHER is never the result of an estimation from the geometry.
+	@Test
+	void testOtherIsNeverEstimated() {
+		double[] values = {-1, 0, 1, 10, 29.9, 100, 200, 1000};
+		for (double height : values) {
+			for (double area : values) {
+				for (int n = 0; n <= 3; n++) {
+					int neighbors = n;
+					assertNotEquals(
+						BuildingType.OTHER,
+						BuildingType.estimateFrom(height, area, () -> neighbors)
+					);
+				}
+			}
+		}
 	}
 
 	@Test

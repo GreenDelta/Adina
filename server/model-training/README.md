@@ -107,6 +107,12 @@ Building type (column 5):
 | 9    | group of houses             |
 | 10   | multi-generation house      |
 
+The application has an additional building type `11` (other building) for
+buildings that are not covered by the model, for example buildings that are
+not residential buildings. This type is not part of the training data, and the
+server never passes buildings of this type to the model: their heat demand and
+peak load are not estimated.
+
 ## Training
 
 `train.py` reads the given training CSV and trains two separate models, one per

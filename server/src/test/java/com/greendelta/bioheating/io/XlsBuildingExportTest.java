@@ -123,6 +123,33 @@ class XlsBuildingExportTest {
 		}
 	}
 
+	/// Buildings of the type OTHER are written with the type code 11. Without
+	/// a heat demand they are exported and imported again as not heated.
+	@Test
+	void roundTripsOtherBuildings() throws Exception {
+		var source = project();
+		source.map().buildings().add(
+			squareBuilding("heated", 500000, 5500000, 100)
+				.name("heated").type(BuildingType.OTHER)
+				.isHeated(true).isIncluded(true)
+				.heatDemand(1000).peakLoad(1));
+		source.map().buildings().add(
+			squareBuilding("unheated", 500200, 5500000, 100)
+				.name("unheated").type(BuildingType.OTHER)
+				.isHeated(false).isIncluded(true));
+
+		var target = project();
+		var res = new XlsBuildingImport(null, target, export(source), null).call();
+		assertTrue(res.isOk());
+		assertEquals(2, target.map().buildings().size());
+		for (var b : target.map().buildings()) {
+			boolean isHeated = "heated".equals(b.cityId());
+			assertEquals(BuildingType.OTHER, b.type());
+			assertEquals(isHeated, b.isHeated());
+			assertEquals(isHeated ? 1000.0 : 0.0, b.heatDemand(), 1e-6);
+		}
+	}
+
 	private File export(Project project) throws Exception {
 		try (var out = new ByteArrayOutputStream()) {
 			var res = new XlsBuildingExport(project, out).run();

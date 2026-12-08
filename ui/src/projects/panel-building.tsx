@@ -10,6 +10,7 @@ import {
 	constructionAgeToString,
 	RoofType,
 	isBuilding,
+	isEstimable,
 } from "../model";
 import { BuildingData, BuildingProps } from "./panel-data";
 import { StringField, NumberField, CheckboxField, SelectField } from "./fields";
@@ -86,8 +87,12 @@ export const BuildingPanel = ({ projectId, feature, map, onChange }: Props) => {
 		applyChange(data, change);
 	};
 
+	// there is no estimation for buildings that are not heated or that have a
+	// type that is not covered by the prediction model
+	const canEstimate = data.isHeated && isEstimable(data.type);
+
 	const onEstimate = async () => {
-		if (!data.isHeated || isEstimating) {
+		if (!canEstimate || isEstimating) {
 			return;
 		}
 		setEstimating(true);
@@ -211,14 +216,14 @@ export const BuildingPanel = ({ projectId, feature, map, onChange }: Props) => {
 					</div>
 				)}
 
-				{data.isHeated && (
+				{canEstimate && (
 					<div className="row mb-1">
 						<div className="col-sm-5" />
 						<div className="col-sm-7">
 							<button
 								className="btn btn-outline-primary"
 								onClick={onEstimate}
-								disabled={!data.isHeated || isEstimating}
+								disabled={isEstimating}
 								title={t("building.estimateTitle")}
 								style={{ width: "100%" }}>
 								{isEstimating ? t("building.estimating") : t("building.estimate")}

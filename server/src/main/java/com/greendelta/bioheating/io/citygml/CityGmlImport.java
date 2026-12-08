@@ -88,15 +88,21 @@ public class CityGmlImport implements Callable<Res<Project>> {
 			project.climateRegion(region.value());
 		}
 
-		// predict the heat demands
+		// predict the heat demands; buildings that are not heated have a type
+		// that is not covered by the prediction model and get no values
+		var estimable = buildings.stream()
+			.filter(BoostPredictor::canEstimate)
+			.toList();
+		if (estimable.isEmpty())
+			return Res.ok(project);
 		var predictions = predictor
-			.predictAll(project.climateRegion(), buildings);
+			.predictAll(project.climateRegion(), estimable);
 		if (predictions.isError()) return predictions.wrapError(
 			"Failed to predict heat demands"
 		);
 		var predictionsByBuilding = predictions.value();
-		for (int i = 0; i < buildings.size(); i++) {
-			var building = buildings.get(i);
+		for (int i = 0; i < estimable.size(); i++) {
+			var building = estimable.get(i);
 			var prediction = predictionsByBuilding.get(i);
 			building.heatDemand(prediction.heatDemand());
 			building.peakLoad(prediction.peakLoad());

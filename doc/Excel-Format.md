@@ -8,7 +8,7 @@ exported file can be edited and re-imported to efficiently update building data.
 
 ## General rules
 
-- The buildings provided by the Excel-Sheet are all included in the solution. They are heated unless the `heated` column says otherwise (see below).
+- The buildings provided by the Excel-Sheet are all included in the solution. They are heated unless the `heated` column says otherwise; buildings of the type `11` (other building) are only heated by default when they have a heat demand (see below).
 - Only the first sheet of the workbook is read; the sheet name does not matter.
 - The first row contains the column headers and is ignored.
 - The column order matters; fields are mapped by their column position.
@@ -88,6 +88,9 @@ For the building type, the integer codes from the table below are accepted. If t
 | 8    | middle row house          |
 | 9    | group of houses           |
 | 10   | multi-generation house    |
+| 11   | other building            |
+
+The type `11` is for buildings that are not covered by the prediction model, for example buildings that are not residential buildings. The heat demand and the peak load of these buildings are never estimated; they need to be provided as values (see the sections about the heat demand and the `heated` column below). This type is also never the result of the type estimation.
 
 
 ### Construction year
@@ -127,7 +130,7 @@ This value is given in %. If not provided it is estimated from the building type
 
 ### Heat demand and peak load
 
-The annual heat demand  (kWh/a) and peak heating load (kW) can be provided as numbers. If these values are missing, the are estimated by the model.
+The annual heat demand  (kWh/a) and peak heating load (kW) can be provided as numbers. If these values are missing, the are estimated by the model. For buildings of the type `11` (other building), missing values are not estimated: an existing building keeps its values and a new building has no heat demand and no peak load.
 
 
 ### Address of the building
@@ -140,3 +143,5 @@ It is recommended to provide at least the street name and number here.
 Indicates whether the building is heated, i.e. whether it is a heat consumer in the network. If the value evaluates to `false`, the building is still included in the map but does not contribute heat demand or peak load to the network design.
 
 This column was added later to the format. To stay backwards compatible, a missing column (as in older files) or a blank cell means that the building is heated. The export always writes this column. Supply centers are never heated, regardless of this value.
+
+There is one exception for a missing column or a blank cell: a building of the type `11` (other building) is then only heated when it has a heat demand, from the same row or already in the project. As the heat demand of such a building cannot be estimated, it would otherwise be a heat consumer without a demand. An explicit value in this column always decides.

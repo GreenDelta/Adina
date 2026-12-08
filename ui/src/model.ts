@@ -111,6 +111,16 @@ export enum BuildingType {
 	MID_TERRACE = "MID_TERRACE",
 	HOUSE_GROUP = "HOUSE_GROUP",
 	MULTI_GENERATION = "MULTI_GENERATION",
+	/** A building that is not covered by the prediction model. */
+	OTHER = "OTHER",
+}
+
+/**
+ * Returns `true` when the heat demand and the peak load of buildings of the
+ * given type can be estimated with the prediction model.
+ */
+export function isEstimable(type: BuildingType): boolean {
+	return type !== BuildingType.OTHER;
 }
 
 export function buildingTypeFromString(value: string): BuildingType {
@@ -133,6 +143,8 @@ export function buildingTypeFromString(value: string): BuildingType {
 			return BuildingType.MID_TERRACE;
 		case "HOUSE_GROUP":
 			return BuildingType.HOUSE_GROUP;
+		case "OTHER":
+			return BuildingType.OTHER;
 		default:
 			return BuildingType.MULTI_GENERATION;
 	}

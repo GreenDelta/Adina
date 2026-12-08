@@ -126,7 +126,10 @@ ROOF_TYPES = {
 # The simulation reports the peak load in Watt, the CSV uses kilowatt.
 WATT_PER_KILOWATT = 1000
 
-# Valid code ranges (see the module docstring for their meaning).
+# Valid code ranges (see the module docstring for their meaning). The
+# application has an additional building type 11 (other building) that is not
+# covered by the model: it never appears in the training data and is never
+# passed to the model.
 WEATHER_STATION_MIN, WEATHER_STATION_MAX = 1, 15
 CONSTRUCTION_YEAR_MIN, CONSTRUCTION_YEAR_MAX = 1, 6
 BUILDING_TYPE_MIN, BUILDING_TYPE_MAX = 1, 10

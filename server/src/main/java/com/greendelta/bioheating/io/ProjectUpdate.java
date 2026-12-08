@@ -24,7 +24,9 @@ import org.openlca.commons.Res;
 ///    that existing streets keep their settings; new buildings from the Excel
 ///    import extend the area in which the streets are fetched
 /// 3. estimate the heat demand and the peak load of all heated buildings;
-///    values that are provided in the Excel file of the same update are kept
+///    values that are provided in the Excel file of the same update are kept,
+///    and also the values of buildings with a type that is not covered by the
+///    prediction model
 ///
 /// The project is only saved when all selected steps succeed.
 @NullMarked
@@ -112,6 +114,7 @@ public class ProjectUpdate {
 		var heated = map.buildings()
 			.stream()
 			.filter(Building::isHeated)
+			.filter(BoostPredictor::canEstimate)
 			.toList();
 		if (heated.isEmpty())
 			return Res.ok();

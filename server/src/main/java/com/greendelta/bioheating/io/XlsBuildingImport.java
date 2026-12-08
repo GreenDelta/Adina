@@ -42,7 +42,8 @@ public class XlsBuildingImport implements Callable<Res<Project>> {
 	private final Set<Building> providedPeakLoads = new HashSet<>();
 
 	/// Creates a new import. The predictor is only used for buildings without
-	/// heat demand or peak load.
+	/// heat demand or peak load, and only when their type is covered by the
+	/// prediction model.
 	public XlsBuildingImport(
 		Database db,
 		Project project,
@@ -115,11 +116,13 @@ public class XlsBuildingImport implements Callable<Res<Project>> {
 	}
 
 	/// Estimates the heat demand and the peak load of the buildings that do not
-	/// have these values. The climate region is determined from the map when it
-	/// is not set yet.
+	/// have these values. Buildings of a type that is not covered by the
+	/// prediction model are skipped. The climate region is determined from the
+	/// map when it is not set yet.
 	private Res<Void> estimateDemand(Project project, GeoMap map) {
 		var missing = new ArrayList<Building>();
 		for (var building : map.buildings()) {
+			if (!BoostPredictor.canEstimate(building)) continue;
 			if (building.heatDemand() <= 0 || building.peakLoad() <= 0) {
 				missing.add(building);
 			}
@@ -244,12 +247,29 @@ public class XlsBuildingImport implements Callable<Res<Project>> {
 			? index.countHeatedNeighbors(entry.building())
 			: index.countHeatedNeighbors(entry.square());
 		for (var other : entries) {
-			if (other == entry || !other.patch().isHeated()) continue;
+			if (other == entry || !isHeated(other)) continue;
 			if (isWithinDistance(entry.square(), other.square())) {
 				count++;
 			}
 		}
 		return count;
+	}
+
+	/// Returns `true` when the building of the entry is heated after the
+	/// import. An explicit value of the `heated` column always decides. Without
+	/// such a value, a building is heated; except when its type is not covered
+	/// by the prediction model and it has no heat demand: no demand can be
+	/// estimated for it then, and it would be a heat consumer without demand.
+	private static boolean isHeated(Entry entry) {
+		var patch = entry.patch();
+		if (patch.heated() != null) return patch.heated();
+		var building = entry.building();
+		var type = patch.type() == null && building != null
+			? building.type()
+			: patch.type();
+		if (type == null || type.isEstimable()) return true;
+		return patch.heatDemand() != null
+			|| (building != null && building.heatDemand() > 0);
 	}
 
 	private static boolean isWithinDistance(Polygon a, Polygon b) {
@@ -272,6 +292,7 @@ public class XlsBuildingImport implements Callable<Res<Project>> {
 		var patch = entry.patch();
 		var building = entry.building();
 		boolean isNew = building == null;
+		boolean isHeated = isHeated(entry);
 		if (isNew) building = new Building();
 
 		// ID: provided, or generated for a new building
@@ -345,13 +366,13 @@ public class XlsBuildingImport implements Callable<Res<Project>> {
 			building.coordinates(entry.square().getCoordinates());
 		}
 
-		// all buildings from an Excel file are included; they are heated unless
-		// the `heated` column says otherwise (supply centers stay excluded and
-		// not heated per the model invariants)
+		// all buildings from an Excel file are included; for the heated state
+		// see `isHeated` (supply centers stay excluded and not heated per the
+		// model invariants)
 		if (building.isSupplyCenter()) {
 			building.isHeated(false).isIncluded(false);
 		} else {
-			building.isHeated(patch.isHeated()).isIncluded(true);
+			building.isHeated(isHeated).isIncluded(true);
 		}
 
 		if (isNew) {

@@ -10,6 +10,7 @@ import com.greendelta.bioheating.model.ClimateRegion;
 import com.greendelta.bioheating.model.ConstructionAge;
 import com.greendelta.bioheating.model.RoofType;
 import java.io.File;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -84,6 +85,31 @@ class BoostPredictorTest {
 	void failsForAMissingDirectory() {
 		var res = BoostPredictor.load(new File(tempDir, "does-not-exist"));
 		assertTrue(res.isError());
+	}
+
+	/// The model would calculate values for every type code, so buildings of
+	/// a type that is not covered by the model must be rejected.
+	@Test
+	void rejectsBuildingsOfOtherTypes() throws Exception {
+		var models = Training.trainFrom(TestData.writeCsv(tempDir)).orElseThrow();
+		var predictor = new BoostPredictor(models.heatDemand(), models.peakLoad());
+		var building = new Building()
+			.groundArea(120)
+			.height(9.5)
+			.type(BuildingType.OTHER)
+			.isHeated(true);
+		var region = new ClimateRegion().number(5);
+
+		assertFalse(BoostPredictor.canEstimate(building));
+		assertFalse(BoostPredictor.canEstimate(null));
+		assertTrue(BoostPredictor.canEstimate(new Building()));
+		assertTrue(BoostPredictor.canEstimate(
+			new Building().type(BuildingType.SINGLE_FAMILY)));
+		assertTrue(predictor.predict(region, building).isError());
+		assertTrue(predictor.predictAll(
+			region,
+			List.of(new Building().type(BuildingType.SINGLE_FAMILY), building)
+		).isError());
 	}
 
 	@Test

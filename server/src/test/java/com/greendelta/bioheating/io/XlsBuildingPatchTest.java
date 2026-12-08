@@ -47,7 +47,6 @@ class XlsBuildingPatchTest {
 		assertEquals("Main Street", patch.street());
 		assertEquals("1", patch.streetNumber());
 		assertEquals(Boolean.FALSE, patch.heated());
-		assertFalse(patch.isHeated());
 	}
 
 	@Test
@@ -97,26 +96,24 @@ class XlsBuildingPatchTest {
 		assertEquals(Boolean.FALSE, value(16, false).heated());
 		assertEquals(Boolean.TRUE, value(16, "x").heated());
 		assertEquals(Boolean.FALSE, value(16, "no").heated());
-		assertFalse(value(16, false).isHeated());
-		assertFalse(value(16, 0.0).isHeated());
-		assertTrue(value(16, 1.0).isHeated());
+		assertEquals(Boolean.FALSE, value(16, 0.0).heated());
+		assertEquals(Boolean.TRUE, value(16, 1.0).heated());
 	}
 
 	@Test
-	void treatsAMissingHeatedColumnAsHeated() {
+	void treatsAMissingHeatedColumnAsNotSet() {
 		// older files do not have the `heated` column
 		var old = XlsBuildingPatch.of(row("b-1", "name", 8.68, 50.11));
 		assertNull(old.heated());
-		assertTrue(old.isHeated());
 		// a blank cell means: not set
 		assertNull(value(16, "").heated());
-		assertTrue(value(16, "").isHeated());
 	}
 
 	@Test
 	void parsesBuildingTypeCodes() {
 		assertEquals(BuildingType.MULTI_GENERATION, value(4, 10.0).type());
 		assertEquals(BuildingType.SINGLE_FAMILY, value(4, 6.0).type());
+		assertEquals(BuildingType.OTHER, value(4, 11.0).type());
 		// unknown codes are not set, so that the type can be estimated
 		assertNull(value(4, 0.0).type());
 		assertNull(value(4, 99.0).type());

@@ -72,6 +72,29 @@ class ProjectUpdateTest {
 		assertEquals(0.0, unheated.peakLoad());
 	}
 
+	/// Buildings of the type OTHER are not covered by the prediction model:
+	/// their values are never overwritten by an estimation.
+	@Test
+	void keepsTheValuesOfOtherBuildings() {
+		assumeTrue(TestModel.isAvailable(), TestModel.MISSING);
+		var project = project();
+		var estimated = building("estimated", 500000, 5500000).isHeated(true);
+		var other = building("other", 500100, 5500000)
+			.isHeated(true)
+			.type(BuildingType.OTHER);
+		project.map().buildings().add(estimated);
+		project.map().buildings().add(other);
+
+		var res = new ProjectUpdate(null, project, TestModel.get())
+			.withEstimation(true)
+			.update();
+
+		assertFalse(res.isError(), () -> res.details());
+		assertNotEquals(1.0, estimated.heatDemand());
+		assertEquals(1.0, other.heatDemand());
+		assertEquals(1.0, other.peakLoad());
+	}
+
 	@Test
 	void keepsTheValuesOfTheExcelFile() throws Exception {
 		assumeTrue(TestModel.isAvailable(), TestModel.MISSING);

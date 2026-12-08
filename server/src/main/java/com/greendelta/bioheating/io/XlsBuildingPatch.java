@@ -57,13 +57,6 @@ record XlsBuildingPatch(
 		);
 	}
 
-	/// Returns `true` if the building is heated. The `heated` column was added
-	/// later to the format; when it is missing or blank (e.g. in older files),
-	/// the building is considered as heated, as before.
-	boolean isHeated() {
-		return heated == null || heated;
-	}
-
 	/// The name that should be used when the name is not provided: the street
 	/// and number, or the ID.
 	String nameOrDefault() {

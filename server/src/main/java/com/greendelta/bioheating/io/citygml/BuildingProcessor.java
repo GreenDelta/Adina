@@ -67,17 +67,21 @@ class BuildingProcessor {
 				return count;
 			};
 
-			// second pass: assign the building type from the building parameters
-			// and the heated neighbors, and look up the warm water fraction for
-			// the type and the construction age
+			// second pass: assign the building type and look up the warm water
+			// fraction for the type and the construction age; the type of a heated
+			// building is estimated from the building parameters and the heated
+			// neighbors, buildings that are not heated are not covered by the
+			// prediction model and get the type OTHER
 			for (var b : buildings) {
 				var shape = shapeMap.get(b.cityId());
 				if (shape == null)
 					continue;
-				var type = BuildingType.estimateFrom(
-					shape.height(),
-					shape.groundArea(),
-					() -> neighbors.applyAsInt(shape.id()));
+				var type = b.isHeated()
+					? BuildingType.estimateFrom(
+						shape.height(),
+						shape.groundArea(),
+						() -> neighbors.applyAsInt(shape.id()))
+					: BuildingType.OTHER;
 				b.type(type);
 				b.warmWaterFraction(WarmWater.of(type, b.constructionAge()));
 			}

@@ -64,6 +64,15 @@ public record BoostPredictor(
 		};
 	}
 
+	/// Returns `true` when the heat demand and the peak load of the given
+	/// building can be estimated with the model. This is not the case for
+	/// buildings of a type that is not covered by the model (see
+	/// `BuildingType.isEstimable`). A building without a type is handled as
+	/// the default type of the model.
+	public static boolean canEstimate(Building b) {
+		return b != null && (b.type() == null || b.type().isEstimable());
+	}
+
 	/// Predicts both targets for a single building.
 	public Res<Prediction> predict(ClimateRegion region, Building b) {
 		if (b == null)
@@ -79,10 +88,21 @@ public record BoostPredictor(
 	/// predict space heating values, the warm water demand of the building is
 	/// added afterwards: its full share to the heat demand and its constant base
 	/// load to the peak load.
+	///
+	/// All buildings must be estimable (see `canEstimate`). The model would
+	/// calculate a value for every type code, so buildings of other types are
+	/// rejected here instead of returning meaningless values.
 	public Res<List<Prediction>> predictAll(
 		ClimateRegion region,
 		List<Building> buildings
 	) {
+		if (buildings != null) {
+			for (var b : buildings) {
+				if (!canEstimate(b)) return Res.error(
+					"The building type is not covered by the prediction model: " + b
+				);
+			}
+		}
 		var encoded = BuildingEncoder.encode(region, buildings);
 		if (encoded.isError()) return encoded.wrapError(
 			"Failed to encode building data"

@@ -179,6 +179,7 @@ export const en = {
 			MID_TERRACE: "Mid terrace",
 			HOUSE_GROUP: "House group",
 			MULTI_GENERATION: "Multi generation house",
+			OTHER: "Other building",
 		},
 		constructionAge: "Construction age",
 		warmWaterFraction: "Warm water fraction (%)",
@@ -332,6 +333,8 @@ export const en = {
 		INVALID_BUILDING_DATA: "The building data is missing or invalid.",
 		NO_CLIMATE_REGION: "The project does not have a climate region.",
 		BUILDING_NOT_HEATED: "The building is not heated.",
+		BUILDING_TYPE_NOT_ESTIMABLE:
+			"The heat demand cannot be estimated for this building type.",
 		ESTIMATION_FAILED: "The heat demand could not be estimated.",
 		SOLUTION_NOT_FOUND: "The solution could not be found.",
 		SOLUTION_IMAGE_NOT_FOUND: "The solution image could not be found.",

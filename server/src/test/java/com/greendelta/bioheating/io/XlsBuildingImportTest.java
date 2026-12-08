@@ -20,6 +20,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Set;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -142,6 +143,75 @@ class XlsBuildingImportTest {
 			assertEquals("b-3".equals(b.cityId()), b.isHeated(), b.cityId());
 			assertTrue(b.isIncluded());
 		}
+	}
+
+	/// The heat demand of buildings of the type OTHER (code 11) cannot be
+	/// estimated. Without a value in the `heated` column, such a building is
+	/// only heated when it has a heat demand.
+	@Test
+	void appliesTheHeatedRulesOfOtherBuildings() throws Exception {
+		var project = project();
+		var map = project.map();
+		// an existing building of the type OTHER with a heat demand
+		var existing = building("b-5", 500800, 5500000, 100)
+			.name("existing")
+			.type(BuildingType.OTHER)
+			.heatDemand(9000)
+			.peakLoad(4)
+			.isHeated(true)
+			.isIncluded(true);
+		map.buildings().add(existing);
+
+		var p1 = toWgs84(map, 500000, 5500000);
+		var p2 = toWgs84(map, 500200, 5500000);
+		var p3 = toWgs84(map, 500400, 5500000);
+		var p4 = toWgs84(map, 500600, 5500000);
+		var p5 = toWgs84(map, 500800, 5500000);
+		var file = excel(
+			// no heat demand, blank `heated` cell -> not heated
+			new Object[] {
+				"b-1", "no demand", p1.x, p1.y, 11.0, null, null, 100.0, null,
+				null, null, null, null, null, null, null, null
+			},
+			// with a heat demand, blank `heated` cell -> heated
+			new Object[] {
+				"b-2", "with demand", p2.x, p2.y, 11.0, null, null, 100.0, null,
+				null, 12000.0, 5.0, null, null, null, null, null
+			},
+			// no heat demand, but explicitly heated
+			new Object[] {
+				"b-3", "explicitly heated", p3.x, p3.y, 11.0, null, null, 100.0,
+				null, null, null, null, null, null, null, null, true
+			},
+			// with a heat demand, but explicitly not heated
+			new Object[] {
+				"b-4", "explicitly unheated", p4.x, p4.y, 11.0, null, null, 100.0,
+				null, null, 12000.0, 5.0, null, null, null, null, false
+			},
+			// the existing building: no type and no heat demand in the row
+			new Object[] {
+				"b-5", null, p5.x, p5.y, null, null, null, 100.0, null,
+				null, null, null, null, null, null, null, null
+			}
+		);
+
+		// there is no predictor: nothing is estimated for these buildings
+		var res = new XlsBuildingImport(null, project, file, null).call();
+		assertTrue(res.isOk(), () -> res.error());
+		assertEquals(5, map.buildings().size());
+		var heated = Set.of("b-2", "b-3", "b-5");
+		for (var b : map.buildings()) {
+			assertEquals(BuildingType.OTHER, b.type(), b.cityId());
+			assertEquals(heated.contains(b.cityId()), b.isHeated(), b.cityId());
+			assertTrue(b.isIncluded());
+		}
+		for (var b : map.buildings()) {
+			if (b.cityId().equals("b-1") || b.cityId().equals("b-3")) {
+				assertEquals(0.0, b.heatDemand(), b.cityId());
+				assertEquals(0.0, b.peakLoad(), b.cityId());
+			}
+		}
+		assertEquals(9000.0, existing.heatDemand());
 	}
 
 	@Test
@@ -327,6 +397,37 @@ class XlsBuildingImportTest {
 		var created = map.buildings().getFirst();
 		assertTrue(created.heatDemand() > 0);
 		assertTrue(created.peakLoad() > 0);
+	}
+
+	@Test
+	void doesNotEstimateOtherBuildings() throws Exception {
+		assumeTrue(TestModel.isAvailable(), TestModel.MISSING);
+
+		var project = project();
+		project.climateRegion(new ClimateRegion().number(1));
+		var map = project.map();
+		var p1 = toWgs84(map, 500000, 5500000);
+		var p2 = toWgs84(map, 500200, 5500000);
+		var file = excel(
+			new Object[] {
+				"b-1", "Other", p1.x, p1.y, 11.0, null,
+				null, 120.0, null, null, null, null,
+				null, null, null, null, true
+			},
+			new Object[] {
+				"b-2", "Estimated", p2.x, p2.y, 6.0, null,
+				null, 120.0, null, null, null, null,
+				null, null, null, null, true
+			}
+		);
+
+		var res = new XlsBuildingImport(null, project, file, TestModel.get()).call();
+		assertTrue(res.isOk(), () -> res.error());
+		for (var b : map.buildings()) {
+			boolean isOther = b.cityId().equals("b-1");
+			assertEquals(isOther, b.heatDemand() == 0, b.cityId());
+			assertEquals(isOther, b.peakLoad() == 0, b.cityId());
+		}
 	}
 
 	private Project project() {

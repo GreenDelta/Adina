@@ -55,7 +55,8 @@ class Features {
 	}
 
 	/// The building type code; buildings without a type default to
-	/// MULTI_GENERATION.
+	/// MULTI_GENERATION. Buildings of a type that is not covered by the model
+	/// never get here, see `BoostPredictor.canEstimate`.
 	private static int buildingTypeOf(Building b) {
 		var type = b.type();
 		return type == null
