@@ -32,6 +32,8 @@ cd server
 mvn spring-boot:run
 ```
 
+XGBoost loads a native library, which needs the JVM option `--enable-native-access=ALL-UNNAMED`; without it, the JVM prints a warning. Maven (`spring-boot:run`, `test`) and the packaged JAR set this option via the `pom.xml`. When you run the `App` or tests directly in an IDE, add it to the VM options of the run configuration.
+
 The user interface is built with TypeScript, React, and Webpack. The UI source code is located in the `ui/` directory:
 
 ```bash

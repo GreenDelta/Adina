@@ -2,6 +2,20 @@
 	"name": "Java",
 	"image": "mcr.microsoft.com/devcontainers/java:3-25-trixie",
 
+	"customizations": {
+		"vscode": {
+			"settings": {
+				// XGBoost loads a native library; this is the same flag as in
+				// the server/pom.xml, for running the App and the tests from
+				// the editor
+				"java.debug.settings.vmArgs": "--enable-native-access=ALL-UNNAMED",
+				"java.test.config": {
+					"vmArgs": ["--enable-native-access=ALL-UNNAMED"]
+				}
+			}
+		}
+	},
+
 	"features": {
 		"ghcr.io/devcontainers/features/java:1": {
 			"version": "none",
