@@ -279,11 +279,10 @@ export const en = {
 		ADMIN: "Admin",
 	},
 	limits: {
-		title: "User type and limits",
-		userType: "User type",
-		buildings: "Connected, heated buildings per calculation",
-		projects: "Projects",
-		upload: "Size of the uploaded files (unpacked)",
+		title: "User type: {{type}}",
+		buildings: "Maximum number of heated buildings per calculation",
+		projects: "Maximum number of projects",
+		upload: "Maximum size of uploaded files (unpacked)",
 		unlimited: "unlimited",
 	},
 	settings: {

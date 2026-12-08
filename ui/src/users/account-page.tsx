@@ -6,20 +6,20 @@ import { User } from "../model";
 import { LANGUAGES, Language, currentLanguage, isLanguage } from "../i18n";
 import { UserForm } from "./user-form";
 
-/// The account page of the current user: the user data form and the
-/// personal settings.
+/// The account page of the current user: the user data form, the personal
+/// settings, and the user type with its limits.
 export const AccountPage = () => {
 	return (
 		<>
 			<UserForm />
 			<div className="row justify-content-center mt-4">
 				<div className="col-12 col-md-8 col-lg-6">
-					<LimitsTable />
+					<LanguageSettings />
 				</div>
 			</div>
 			<div className="row justify-content-center mt-4">
 				<div className="col-12 col-md-8 col-lg-6">
-					<LanguageSettings />
+					<LimitsTable />
 				</div>
 			</div>
 		</>
@@ -38,13 +38,11 @@ const LimitsTable = () => {
 
 	return (
 		<>
-			<h5 className="border-bottom pb-2">{t("limits.title")}</h5>
+			<h5 className="border-bottom pb-2">
+				{t("limits.title", { type: t(`userTypes.${user.type}`) })}
+			</h5>
 			<table className="table table-sm table-borderless">
 				<tbody>
-					<tr>
-						<td>{t("limits.userType")}</td>
-						<td className="text-end">{t(`userTypes.${user.type}`)}</td>
-					</tr>
 					<tr>
 						<td>{t("limits.buildings")}</td>
 						<td className="text-end">{valueOf(limits?.buildings)}</td>

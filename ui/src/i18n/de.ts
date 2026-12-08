@@ -280,11 +280,10 @@ export const de: Messages = {
 		ADMIN: "Admin",
 	},
 	limits: {
-		title: "Nutzertyp und Grenzen",
-		userType: "Nutzertyp",
-		buildings: "Angeschlossene, beheizte Gebäude je Berechnung",
-		projects: "Projekte",
-		upload: "Größe der hochgeladenen Dateien (entpackt)",
+		title: "Nutzertyp: {{type}}",
+		buildings: "Maximale Anzahl beheizter Gebäude je Berechnung",
+		projects: "Maximale Anzahl von Projekten",
+		upload: "Maximale Größe hochgeladener Dateien (entpackt)",
 		unlimited: "unbegrenzt",
 	},
 	settings: {
