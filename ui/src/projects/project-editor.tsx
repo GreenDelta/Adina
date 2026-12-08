@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { useLoaderData } from "react-router-dom";
+import { Link, useLoaderData } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import i18n, { errorText } from "../i18n";
-import { GeoFeature, Project, isBuilding } from "../model";
+import { GeoFeature, Project, isBuilding, isStreet } from "../model";
 import { Map } from "./map";
 import { BuildingPanel } from "./panel-building";
 import { StreetPanel } from "./panel-street";
@@ -90,6 +90,7 @@ export const ProjectEditor = () => {
 				</div>
 			</div>
 			<ErrorPanel ctx={ctx} />
+			<StreetsHint ctx={ctx} />
 			<div className="container-fluid">
 				<div className="row">
 					<div className="col-md-8">
@@ -245,6 +246,11 @@ function validateProject(project: Project): string | null {
 		}
 	}
 
+	// a project can be created without streets, see `StreetsHint`
+	if (!features.some(isStreet)) {
+		return i18n.t("editor.streetsNotLoaded");
+	}
+
 	if (!hasSupplyCenter) {
 		return i18n.t("editor.noSupplyCenter");
 	}
@@ -275,6 +281,34 @@ const ErrorPanel = ({ ctx }: Props) => {
 				className="btn-close"
 				onClick={() => ctx.setError(null)}
 				aria-label={t("common.close")}></button>
+		</div>
+	);
+};
+
+/// A project is also created when its streets could not be fetched from the
+/// OSM servers (see `ProjectCreator.java`). For a project without streets, we
+/// show a hint with a link to the data update, where the streets can be
+/// loaded. The update works on the saved project.
+const StreetsHint = ({ ctx }: Props) => {
+	const { t } = useTranslation();
+	const features = ctx.project.map?.features || [];
+	if (features.some(isStreet)) {
+		return null;
+	}
+	return (
+		<div className="alert alert-warning" role="alert">
+			{t("editor.streetsNotLoaded")}{" "}
+			{ctx.isDirty ? (
+				<span className="text-muted" title={t("overview.saveFirst")}>
+					{t("overview.updateData")}
+				</span>
+			) : (
+				<Link
+					to={`/ui/projects/${ctx.project.id}/update`}
+					className="alert-link">
+					{t("overview.updateData")}
+				</Link>
+			)}
 		</div>
 	);
 };

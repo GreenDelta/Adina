@@ -14,10 +14,13 @@ import java.util.List;
 
 import org.jspecify.annotations.NullMarked;
 import org.openlca.commons.Res;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @NullMarked
 public class ProjectCreator {
 
+	private final Logger log = LoggerFactory.getLogger(getClass());
 	private final Database db;
 	private final Project project;
 	private final List<File> files;
@@ -130,11 +133,19 @@ public class ProjectCreator {
 		}
 	}
 
+	/// Adds the streets from OSM to the project. The project is also created
+	/// when the streets could not be fetched, e.g. because the OSM servers are
+	/// not available: the UI shows a hint for a project without streets, and
+	/// the streets can be added later in a project update (see `ProjectUpdate`).
 	private Res<Project> importOsm() {
-		if (project.map() == null)
-			return Res.error("project map is not initialized");
-		var osm = OsmStreetFetch.into(project.map());
-		return osm.isError() ? osm.castError() : Res.ok(project);
+		var map = project.map();
+		if (map == null || map.buildings().isEmpty())
+			return Res.error("no buildings found");
+		var osm = OsmStreetFetch.into(map);
+		if (osm.isError()) {
+			log.warn("Create project without streets: {}", osm.error());
+		}
+		return Res.ok(project);
 	}
 
 	/// When CityGML data were provided, the climate region was already determined

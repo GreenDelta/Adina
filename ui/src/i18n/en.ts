@@ -129,6 +129,8 @@ export const en = {
 			"No heated buildings included in the network. Please mark at least one heated building as connected.",
 		noStreets:
 			"All streets are excluded. Please include at least one street in the network.",
+		streetsNotLoaded:
+			"The streets were not loaded. They can be loaded with a data update.",
 	},
 	overview: {
 		title: "Project overview",

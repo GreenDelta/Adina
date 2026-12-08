@@ -129,6 +129,8 @@ export const de: Messages = {
 			"Keine beheizten Gebäude im Netz. Bitte markieren Sie mindestens ein beheiztes Gebäude als angeschlossen.",
 		noStreets:
 			"Alle Straßen sind ausgeschlossen. Bitte nehmen Sie mindestens eine Straße in das Netz auf.",
+		streetsNotLoaded:
+			"Die Straßen wurden nicht geladen. Sie können über eine Aktualisierung der Daten nachgeladen werden.",
 	},
 	overview: {
 		title: "Projektübersicht",

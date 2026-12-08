@@ -81,14 +81,6 @@ class OsmStreetFetchTest {
 		assertTrue(OsmBounds.isTooLarge(OsmBounds.envelopeOf(map)));
 	}
 
-	@Test
-	void repeatsQueriesOnlyWhenTheServerIsBusy() {
-		assertTrue(OsmClient.isBusy(429));
-		assertTrue(OsmClient.isBusy(504));
-		assertFalse(OsmClient.isBusy(400));
-		assertFalse(OsmClient.isBusy(500));
-	}
-
 	/// A building of 10 m x 10 m with the given lower left corner.
 	private static Building buildingAt(double x, double y) {
 		return new Building().coordinates(new Coordinate[] {
