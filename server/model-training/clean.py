@@ -18,7 +18,7 @@ def main():
                 f.unlink()
                 print(f"Deleted: {f.name}")
 
-    # delete the model files in server/app/model only with the --all flag
+    # delete the model files in the server resources only with the --all flag
     if "--all" in sys.argv:
         for f in [DEMAND_MODEL_FILE, PEAK_MODEL_FILE, MODEL_CONFIG_FILE]:
             if f.is_file():

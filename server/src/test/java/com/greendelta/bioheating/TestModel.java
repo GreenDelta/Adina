@@ -3,20 +3,24 @@ package com.greendelta.bioheating;
 import com.greendelta.bioheating.predict.BoostPredictor;
 import java.io.File;
 
-/// Provides the trained prediction model for tests. The model is read from
-/// `app/model` relative to the server folder (the working directory of Maven),
-/// where the training writes it. Tests that need the real model should be
-/// skipped when it is not available:
+/// Provides the trained prediction model for tests. The model is loaded from
+/// the classpath, like in the application. Tests that need the real model
+/// should be skipped when it is not available:
 ///
 /// ```java
 /// assumeTrue(TestModel.isAvailable(), TestModel.MISSING);
 /// ```
 public final class TestModel {
 
-	public static final File DIR = new File("app/model");
+	/// The source folder of the model in the resources, where the training
+	/// writes it; relative to the server folder (the working directory of
+	/// Maven).
+	public static final File SOURCE_DIR = new File(
+		"src/main/resources/com/greendelta/bioheating/predict"
+	);
 
 	public static final String MISSING =
-		"the prediction model is not available in " + DIR.getAbsolutePath();
+		"the prediction model is not available in " + SOURCE_DIR.getPath();
 
 	private static BoostPredictor predictor;
 
@@ -29,7 +33,7 @@ public final class TestModel {
 	/// Returns the model or `null` if it is not available.
 	public static synchronized BoostPredictor get() {
 		if (predictor == null) {
-			predictor = BoostPredictor.load(DIR).orElse(() -> null);
+			predictor = BoostPredictor.load().orElse(() -> null);
 		}
 		return predictor;
 	}

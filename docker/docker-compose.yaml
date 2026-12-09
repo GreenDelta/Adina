@@ -10,11 +10,7 @@
 #   data/
 #     db/          # the database files
 #     app/         # the application data directory (APP_DATA_DIR)
-#       model/     # the prediction model: *.ubj files and config.json
 #       uploads/   # temporary files of uploads and exports
-#
-# The application does not start when the prediction model is missing in
-# data/app/model (see docker/README.md).
 #
 # Note: The data/ folders may be owned by Docker (root), so you
 # may need sudo to delete them if needed:

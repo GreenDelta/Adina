@@ -6,7 +6,10 @@ static/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
-# local data directory: prediction model (app/model) and uploads (app/uploads)
+# the trained prediction model, see model-training/README.md
+src/main/resources/com/greendelta/bioheating/predict/*.ubj
+src/main/resources/com/greendelta/bioheating/predict/config.json
+# local data directory with the uploads (app/uploads)
 /app/
 
 

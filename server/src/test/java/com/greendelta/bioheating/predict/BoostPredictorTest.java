@@ -67,6 +67,7 @@ class BoostPredictorTest {
 		var res = BoostPredictor.load(dir);
 		assertTrue(res.isError());
 		assertTrue(res.error().contains(Target.PEAK_LOAD.modelFile()));
+		assertTrue(res.error().contains("not found"));
 	}
 
 	@Test
@@ -79,6 +80,7 @@ class BoostPredictorTest {
 		var res = BoostPredictor.load(dir);
 		assertTrue(res.isError());
 		assertTrue(res.error().contains(ModelConfig.FILE_NAME));
+		assertTrue(res.error().contains("not found"));
 	}
 
 	@Test

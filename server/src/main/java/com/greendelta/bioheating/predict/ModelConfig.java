@@ -1,6 +1,7 @@
 package com.greendelta.bioheating.predict;
 
 import java.io.File;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -12,7 +13,7 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.SerializationFeature;
 
 /// The configuration of a prediction model, stored as `config.json` next to
-/// the model files. It contains the linear corrections that are applied to the
+/// the model files (see `BoostPredictor.load`). It contains the linear corrections that are applied to the
 /// raw model outputs. As these corrections are calibrated for a specific model,
 /// the training writes a new configuration without corrections.
 ///
@@ -56,24 +57,16 @@ public record ModelConfig(
 		};
 	}
 
-	/// Reads the configuration from the `config.json` file in the given model
-	/// directory. All correction values are required.
-	public static Res<ModelConfig> read(File dir) {
-		var file = new File(dir, FILE_NAME);
-		if (!file.isFile()) return Res.error(
-			"Model configuration not found: " + file.getAbsolutePath()
-		);
+	/// Reads the configuration from the given JSON stream; the stream is not
+	/// closed. All correction values are required.
+	public static Res<ModelConfig> read(InputStream in) {
 		try {
-			var root = new ObjectMapper().readTree(Files.readAllBytes(file.toPath()));
+			var root = new ObjectMapper().readTree(in);
 			var corrections = root.path("corrections");
 			var heatDemand = correctionOf(corrections, "heatDemand");
-			if (heatDemand.isError()) return heatDemand.wrapError(
-				"Invalid model configuration " + file.getAbsolutePath()
-			);
+			if (heatDemand.isError()) return heatDemand.castError();
 			var peakLoad = correctionOf(corrections, "peakLoad");
-			if (peakLoad.isError()) return peakLoad.wrapError(
-				"Invalid model configuration " + file.getAbsolutePath()
-			);
+			if (peakLoad.isError()) return peakLoad.castError();
 			var description = root.path("description");
 			return Res.ok(new ModelConfig(
 				description.isString() ? description.asString() : null,
@@ -81,9 +74,7 @@ public record ModelConfig(
 				peakLoad.value()
 			));
 		} catch (Exception e) {
-			return Res.error(
-				"Failed to read model configuration: " + file.getAbsolutePath(), e
-			);
+			return Res.error("Failed to read model configuration", e);
 		}
 	}
 

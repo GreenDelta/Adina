@@ -1,5 +1,6 @@
 package com.greendelta.bioheating.examples;
 
+import com.greendelta.bioheating.TestModel;
 import com.greendelta.bioheating.predict.BoostPredictor;
 import com.greendelta.bioheating.predict.ModelValidator;
 import java.io.File;
@@ -10,7 +11,9 @@ import java.io.PrintWriter;
 public class ModelValidationExample {
 
 	static void main(String[] args) {
-		var predictor = BoostPredictor.load(new File("./app/model")).orElseThrow();
+		// load the model from the sources and not from the classpath, so that
+		// a model that was just trained is validated without a rebuild
+		var predictor = BoostPredictor.load(TestModel.SOURCE_DIR).orElseThrow();
 		var dataDir = new File("./model-training/data");
 
 		validate(predictor, dataDir, "training-data.csv", "self-check.txt");

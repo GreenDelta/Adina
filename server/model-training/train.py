@@ -8,8 +8,8 @@ are trained, one per target:
 * ``peak-model.ubj`` predicts the peak load in kW
 
 All raw values and codes are used directly, no factor mappings are applied.
-Each model is saved as a single ``.ubj`` file in the model folder of the server
-(``server/app/model``).  A new ``config.json`` without corrections is written
+Each model is saved as a single ``.ubj`` file in the resources of the server
+(see ``MODEL_DIR`` in ``common.py``).  A new ``config.json`` without corrections is written
 next to them, as the corrections of a previous model do not apply to the new
 models.  Use ``validate.py`` to validate the trained models.
 

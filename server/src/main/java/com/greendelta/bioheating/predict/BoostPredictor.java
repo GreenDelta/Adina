@@ -6,6 +6,7 @@ import com.greendelta.bioheating.model.WarmWater;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,21 +34,36 @@ public record BoostPredictor(
 	}
 
 	/// Loads the two trained models and the model configuration from the
-	/// given model directory, see `ModelConfig`.
+	/// classpath. They are located next to this class, where the model training
+	/// writes them: `src/main/resources/com/greendelta/bioheating/predict`.
+	public static Res<BoostPredictor> load() {
+		return load(BoostPredictor.class::getResourceAsStream, "the classpath");
+	}
+
+	/// Loads the two trained models and the model configuration from the
+	/// given directory, e.g. directly after a training.
 	public static Res<BoostPredictor> load(File dir) {
 		if (dir == null || !dir.isDirectory()) {
 			return Res.error("Model directory not found: "
 				+ (dir != null ? dir.getAbsolutePath() : "null"));
 		}
-		var heatDemand = load(dir, Target.HEAT_DEMAND);
+		Source source = name -> {
+			var file = new File(dir, name);
+			return file.isFile() ? new FileInputStream(file) : null;
+		};
+		return load(source, dir.getAbsolutePath());
+	}
+
+	private static Res<BoostPredictor> load(Source source, String location) {
+		var heatDemand = loadBooster(source, location, Target.HEAT_DEMAND);
 		if (heatDemand.isError())
 			return heatDemand.castError();
 
-		var peakLoad = load(dir, Target.PEAK_LOAD);
+		var peakLoad = loadBooster(source, location, Target.PEAK_LOAD);
 		if (peakLoad.isError())
 			return peakLoad.castError();
 
-		var config = ModelConfig.read(dir);
+		var config = loadConfig(source, location);
 		if (config.isError())
 			return config.castError();
 
@@ -139,16 +155,43 @@ public record BoostPredictor(
 		return values;
 	}
 
-	private static Res<Booster> load(File dir, Target target) {
-		var file = new File(dir, target.modelFile());
-		if (!file.isFile()) return Res.error(
-			"Model file not found: " + file.getAbsolutePath()
-		);
-		try (InputStream in = new FileInputStream(file)) {
+	private static Res<Booster> loadBooster(
+		Source source, String location, Target target
+	) {
+		var name = target.modelFile();
+		try (var in = source.open(name)) {
+			if (in == null) return Res.error(
+				"Model file " + name + " not found in " + location
+			);
 			return Res.ok(XGBoost.loadModel(in));
 		} catch (Exception e) {
-			return Res.error("Failed to load model: " + file.getAbsolutePath(), e);
+			return Res.error(
+				"Failed to load model file " + name + " from " + location, e
+			);
 		}
+	}
+
+	private static Res<ModelConfig> loadConfig(Source source, String location) {
+		var name = ModelConfig.FILE_NAME;
+		try (var in = source.open(name)) {
+			if (in == null) return Res.error(
+				"Model configuration " + name + " not found in " + location
+			);
+			var config = ModelConfig.read(in);
+			return config.isError()
+				? config.wrapError("Invalid model configuration in " + location)
+				: config;
+		} catch (Exception e) {
+			return Res.error(
+				"Failed to read model configuration from " + location, e
+			);
+		}
+	}
+
+	/// Opens a model file by its name; returns `null` if it does not exist.
+	@FunctionalInterface
+	private interface Source {
+		InputStream open(String name) throws IOException;
 	}
 
 	/// The predicted values of both targets for one building. Both values include

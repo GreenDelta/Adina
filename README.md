@@ -15,15 +15,9 @@ This is the server application developed in the [BIOHEATING](https://biogas.fnr.
 
 First, you need to create a Postgres database with the [database schema](./server/schema.sql) and settings as defined in the [application.properties](./server/src/main/resources/application.properties).
 
-The server also needs a data directory that contains the trained prediction model. The path is set by the property `app.data-dir` or the environment variable `APP_DATA_DIR`. It defaults to `./app`, relative to the folder from which the server is started. When you start the server from the `server` folder, as shown below, the data directory is `server/app`:
+The trained prediction model is packaged into the server: the [model training](./server/model-training/README.md) writes it into the server resources, and it is not under version control. Thus, train the model first; the server does not start without it.
 
-```
-server/app/
-  model/      # demand-model.ubj, peak-model.ubj, config.json
-  uploads/    # temporary upload files, created automatically
-```
-
-The [model training](./server/model-training/README.md) writes the model files into `server/app/model`. The server does not start without them.
+The server writes temporary files of uploads and exports into the data directory that is set by the property `app.data-dir` or the environment variable `APP_DATA_DIR` (default: `./app`, relative to the folder from which the server is started).
 
 The back-end is a SpringBoot application and is located in the `server` folder. You can just run the `App` in your favourite IDE (with `server` as working directory) or from the command line:
 
