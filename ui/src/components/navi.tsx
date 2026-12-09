@@ -12,8 +12,15 @@ export const MainMenu = ({ user, onLogout }: MenuProps) => {
 	return (
 		<nav className="navbar navbar-expand-lg navbar-light bg-light mb-4">
 			<div className="container-fluid px-5">
-				<Link className="navbar-brand" to="/">
-					BIOHEATING
+				<Link className="navbar-brand d-flex align-items-center" to="/">
+					<img
+						src="/img/adina-icon.svg"
+						alt=""
+						width={32}
+						height={32}
+						className="me-2"
+					/>
+					Adina
 				</Link>
 				<MainLinks {...{ user, onLogout }} />
 			</div>

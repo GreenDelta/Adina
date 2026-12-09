@@ -110,7 +110,7 @@ export const LoginPage = () => {
 				<div className="col-md-5">
 					<img
 						src="/img/home.png"
-						alt="BIOHEATING"
+						alt="Adina"
 						className="img-fluid rounded shadow mb-3"
 					/>
 				</div>

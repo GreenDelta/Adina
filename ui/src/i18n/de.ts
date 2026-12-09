@@ -26,18 +26,18 @@ export const de: Messages = {
 		project: "BIOHEATING-Projekt 2026",
 	},
 	home: {
-		welcome: "Willkommen bei BIOHEATING",
-		p1: "BIOHEATING ist ein zukunftsorientiertes Projekt, das die Planung nachhaltiger Wärmenetze zugänglicher, genauer und effizienter machen soll. Es verbindet Geodaten, maschinelles Lernen und eine benutzerfreundliche Oberfläche, um die Auslegung moderner Fernwärmesysteme auf Basis erneuerbarer Bioenergie zu unterstützen.",
-		p2: "Kern der BIOHEATING-Plattform ist ein Werkzeug, das den Wärmebedarf einzelner Gebäude automatisch abschätzt. Dazu werden Verfahren des maschinellen Lernens eingesetzt, die mit umfangreichen GIS-Daten (Geoinformationssystem) trainiert wurden. So lässt sich der Energiebedarf ganzer Quartiere oder Gemeinden schnell bewerten.",
+		welcome: "Willkommen bei Adina",
+		p1: "Adina wurde im Projekt BIOHEATING entwickelt, das die Planung nachhaltiger Wärmenetze zugänglicher, genauer und effizienter machen soll. Adina verbindet Geodaten, maschinelles Lernen und eine benutzerfreundliche Oberfläche, um die Auslegung moderner Fernwärmesysteme auf Basis erneuerbarer Bioenergie zu unterstützen.",
+		p2: "Kern von Adina ist ein Werkzeug, das den Wärmebedarf einzelner Gebäude automatisch abschätzt. Dazu werden Verfahren des maschinellen Lernens eingesetzt, die mit umfangreichen GIS-Daten (Geoinformationssystem) trainiert wurden. So lässt sich der Energiebedarf ganzer Quartiere oder Gemeinden schnell bewerten.",
 		p3: "Sobald der Bedarf berechnet ist, können Nutzer mit dem Werkzeug ein vollständiges Wärmenetz entwerfen. Dazu gehören die optimale Trassenführung, die Berechnung der Rohrdurchmesser und weitere wichtige technische Kenngrößen. All dies geschieht in einer übersichtlichen und intuitiven Oberfläche, die durch jeden Schritt des Planungsprozesses führt.",
-		p4: "Eine besondere Stärke von BIOHEATING ist die Anbindung an etablierte Werkzeuge der Energieplanung. Projekte aus der Plattform können direkt nach Sophena exportiert werden, einer bewährten Software für die detaillierte Analyse und Simulation von Wärmenetzen. So können die in BIOHEATING erstellten Vorplanungen nahtlos in technische und wirtschaftliche Machbarkeitsstudien übergehen.",
-		p5: "Durch die Verbindung von intelligenter Bedarfsabschätzung, Netzplanung und Interoperabilität mit etablierten Werkzeugen unterstützt BIOHEATING einen nachhaltigeren, datenbasierten Ausbau der Wärmeinfrastruktur. Ob in Planung, Ingenieurwesen oder Politik: BIOHEATING hilft, Ideen in energieeffiziente und klimabewusste Lösungen umzusetzen.",
+		p4: "Eine besondere Stärke von Adina ist die Anbindung an etablierte Werkzeuge der Energieplanung. Projekte aus Adina können direkt nach Sophena exportiert werden, einer bewährten Software für die detaillierte Analyse und Simulation von Wärmenetzen. So können die in Adina erstellten Vorplanungen nahtlos in technische und wirtschaftliche Machbarkeitsstudien übergehen.",
+		p5: "Durch die Verbindung von intelligenter Bedarfsabschätzung, Netzplanung und Interoperabilität mit etablierten Werkzeugen unterstützt Adina einen nachhaltigeren, datenbasierten Ausbau der Wärmeinfrastruktur. Ob in Planung, Ingenieurwesen oder Politik: Adina hilft, Ideen in energieeffiziente und klimabewusste Lösungen umzusetzen.",
 	},
 	about: {
-		title: "Über das Tool",
+		title: "Über Adina",
 		version: "Version {{version}}",
 		intro:
-			"Das BIOHEATING-Tool schätzt den Wärmebedarf von Gebäuden ab und unterstützt beim Entwurf lokaler Wärmenetze. Es wurde im <1>Projekt BIOHEATING</1> entwickelt.",
+			"Adina schätzt den Wärmebedarf von Gebäuden ab und unterstützt beim Entwurf lokaler Wärmenetze. Es wurde im <1>Projekt BIOHEATING</1> entwickelt.",
 		features: "Funktionen",
 		featureCityGml: "Import von Gebäudedaten aus CityGML- und Excel-Dateien",
 		featureOsm: "Import von Straßendaten aus OpenStreetMap",
@@ -49,7 +49,7 @@ export const de: Messages = {
 			"Projekte können für die detaillierte Planung und Simulation des Wärmenetzes nach <1>Sophena</1> exportiert werden.",
 		license: "Lizenz",
 		licenseText:
-			"Das BIOHEATING-Tool ist Open-Source-Software unter der Mozilla Public License 2.0.",
+			"Adina ist Open-Source-Software unter der Mozilla Public License 2.0.",
 	},
 	login: {
 		user: "Benutzer",
