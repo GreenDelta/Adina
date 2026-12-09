@@ -16,9 +16,6 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 @EnableWebSecurity
@@ -40,7 +37,6 @@ public class AuthConfig {
 		authFilter.setFilterProcessesUrl("/api/users/login");
 
 		http
-			.cors(conf -> conf.configurationSource(cors()))
 			.csrf(AbstractHttpConfigurer::disable)
 			.exceptionHandling(ex -> ex
 				.authenticationEntryPoint((req, resp, err) ->
@@ -83,16 +79,5 @@ public class AuthConfig {
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
-	}
-
-	public CorsConfigurationSource cors() {
-		var source = new UrlBasedCorsConfigurationSource();
-		var config = new CorsConfiguration();
-		config.setAllowCredentials(true);
-		config.addAllowedOriginPattern("*"); // Allows all origins
-		config.addAllowedHeader("*");
-		config.addAllowedMethod("*");
-		source.registerCorsConfiguration("/api/**", config);
-		return source;
 	}
 }
