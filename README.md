@@ -11,6 +11,11 @@ This is the server application developed in the [BIOHEATING](https://biogas.fnr.
 ![](./tool.png)
 
 
+## Running with Docker
+
+The application is distributed as a Docker image that contains everything but the database. How to build, run, publish, and install it is described in the [docker/README.md](./docker/README.md).
+
+
 ## Running from source
 
 First, you need a Postgres database with the settings as defined in the [application.properties](./server/src/main/resources/application.properties). The easiest way is to start one with Docker:

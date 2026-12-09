@@ -12,11 +12,13 @@
 #   sudo rm -rf docker/data/db
 
 services:
-  bioheating-db:
+  db:
     # the application creates the database schema when it connects to the
     # empty database for the first time
     image: postgres:18
-    container_name: bioheating-db
+    # the same name as in docker-compose.yaml, so that only one of both runs
+    # on the database files at a time
+    container_name: adina-db
     volumes:
       - ./data/db:/var/lib/postgresql/data
     environment:

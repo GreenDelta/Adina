@@ -23,7 +23,7 @@ export const de: Messages = {
 		users: "Benutzer",
 		account: "Konto",
 		about: "Über das Tool",
-		project: "Das BIOHEATING-Projekt 2025",
+		project: "BIOHEATING-Projekt 2026",
 	},
 	home: {
 		welcome: "Willkommen bei BIOHEATING",

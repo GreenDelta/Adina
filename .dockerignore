@@ -1,0 +1,11 @@
+# only the sources are needed for the image; note that the prediction model in
+# server/src/main/resources is not under version control but must be included
+.git/
+.devcontainer/
+docker/
+doc/
+**/node_modules/
+server/target/
+server/static/
+server/app/
+server/model-training/

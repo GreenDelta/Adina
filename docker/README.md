@@ -1,99 +1,92 @@
-# Docker setup
+# Docker
 
-The application runs in two containers: the official `postgres:18` image for
-the database and the image `bioheating-app` with the application server, which
-we build. The application creates the database schema when it connects to the
-empty database for the first time.
+The application is distributed as a single image, `ghcr.io/greendelta/adina`,
+that contains the server, the UI, and the prediction model. It runs together
+with the official `postgres:18` image; the application creates the database
+schema when it connects to the empty database for the first time. The
+[docker-compose.yaml](./docker-compose.yaml) defines both services. All
+commands below are run in the `docker` folder.
 
-To build the application image and export it as compressed tarball to
-`docker/images/`, use the `docker-all` command:
+## Building the image
+
+The image is built from the sources in a multi-stage
+[Dockerfile](../Dockerfile), so only Docker is required. The prediction model
+is not under version control and must be trained first (see
+[model training](../server/model-training/README.md)).
 
 ```bash
-dart run docker/build.dart docker-all
+docker compose build
 ```
 
-For running only the database during development, use
-`docker-compose.db-dev.yaml` (it contains additional details in its comments).
-
-
-## Building the application image
-
-To build only the application image, use the `docker-app` command:
+## Running locally
 
 ```bash
-dart run docker/build.dart docker-app
+docker compose up -d          # start; the UI runs on http://localhost:3000
+docker compose logs -f app    # show the server log
+docker compose down           # stop
 ```
 
-This will build the UI, the server, and then the Docker image `bioheating-app`.
-Use docker-compose to run both services with proper configuration. Run these
-commands from the `docker/` directory:
+The database files are stored in `data/db` and are kept across updates. To
+start with an empty database, stop the application and delete this folder
+(with `sudo`, as it is created by Docker).
+
+For development, [docker-compose.db-dev.yaml](./docker-compose.db-dev.yaml)
+starts only the database on port 5432, see the main README.
+
+## Publishing to the GitHub Container Registry
+
+Publishing is a separate step. You need a GitHub personal access token
+(classic) with the scope `write:packages`:
 
 ```bash
-cd docker
+echo <token> | docker login ghcr.io -u <github-user> --password-stdin
 
-# Start everything
-docker compose up
-
-# OR: add the -d flag to run it in detached mode
-docker compose up -d
-
-# To stop (if run in detached mode)
-docker compose down
+# push the image with a version and as latest
+docker tag ghcr.io/greendelta/adina:latest ghcr.io/greendelta/adina:1.0.0
+docker push ghcr.io/greendelta/adina:1.0.0
+docker push ghcr.io/greendelta/adina:latest
 ```
 
-The `docker-compose.yml` file automatically configures:
+A new package on GitHub is private. Its visibility is changed in the package
+settings on GitHub. Note that the image contains the prediction model. With a
+label in the Dockerfile, the package is linked to the GitHub repository and
+gets its access rights.
 
-- Required environment variables for the database
-- Volume mapping for PostgreSQL data (`./data/db`)
-- Volume mapping for the application data directory (`./data/app`), which
-  contains the temporary files of uploads (`uploads/`)
-- Proper service dependencies and health checks
-- `network_mode: host` to allow the containers to communicate easily
+## Installing on a server
 
-
-### External Deployment (Server)
-
-To deploy to a remote server run `dart run docker/build.dart docker-all`
-locally. The prediction model is packaged into the application image, so it
-must be trained first (see `server/model-training/README.md`). Copy these files
-to your server:
-
-+ `docker/images/bioheating-app.tar.gz`
-+ `docker/docker-compose.yaml`
-
-Then, on the server:
+Copy the `docker-compose.yaml` to a folder on the server and run in this
+folder:
 
 ```bash
-# Decompress and load the image
-gunzip bioheating-app.tar.gz
-docker load < bioheating-app.tar
-
-# Start the application
+docker login ghcr.io          # only for a private package; scope read:packages
+docker compose pull
 docker compose up -d
 ```
 
-When you run `docker compose up`, the `data/db` and `data/app/uploads` folders
-will be created automatically if they don't exist. When uploading a new version,
-you do not need to delete the `data/` folder. Keeping it ensures your database
-and uploaded files persist across updates. Only delete the `data/` folder if you
-want to wipe the database and start with a clean installation. Note that you may
-need `sudo` to delete these folders as Docker creates them with root
-permissions.
+To install an update, run `docker compose pull` and `docker compose up -d`
+again; the database in `data/db` is kept.
 
-### CPU and memory settings
+Without the registry, the image can also be transferred as a file:
 
-The CPU and memory usage of the application is configured in the
-`bioheating-app` service of the `docker-compose.yaml`: the parallel tasks and
-calculation threads as environment variables (`APP_TASKS_*`,
-`APP_CALCULATION_THREADS`), the heap size with `-Xmx` in `JAVA_TOOL_OPTIONS`,
-and the memory limit of the container with `mem_limit`. The meaning of these
-settings and how to size a server is described in the section [Scaling the
-server](../README.md#scaling-the-server) of the main README. After changing
-them, restart the application with `docker compose up -d`.
+```bash
+docker save ghcr.io/greendelta/adina:latest | gzip > adina.tar.gz   # locally
+docker load < adina.tar.gz                                        # on the server
+docker compose up -d
+```
+
+## CPU and memory settings
+
+The CPU and memory usage is configured in the `app` service of the
+`docker-compose.yaml`: the parallel tasks and calculation threads as
+environment variables (`APP_TASKS_*`, `APP_CALCULATION_THREADS`), the heap size
+with `-Xmx` in `JAVA_TOOL_OPTIONS`, and the memory limit of the container with
+`mem_limit`. The meaning of these settings and how to size a server is
+described in the section [Scaling the server](../README.md#scaling-the-server)
+of the main README. After changing them, run `docker compose up -d`.
 
 To check the task times and the resource usage:
 
 ```bash
-docker logs bioheating-app 2>&1 | grep "Finished .* task"
+docker compose logs app | grep "Finished .* task"
 docker stats
 ```

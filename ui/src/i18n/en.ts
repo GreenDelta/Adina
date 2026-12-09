@@ -23,7 +23,7 @@ export const en = {
 		users: "Users",
 		account: "Account",
 		about: "About",
-		project: "The BIOHEATING project 2025",
+		project: "BIOHEATING Project 2026",
 	},
 	home: {
 		welcome: "Welcome to BIOHEATING",
