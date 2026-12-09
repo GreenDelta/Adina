@@ -94,20 +94,32 @@ docker compose up -d
 
 The application itself only speaks HTTP and, as configured in the
 `docker-compose.yaml`, it is only reachable from the server itself on port
-3000. For access from outside, a reverse proxy with TLS is put in front of it.
-With [Caddy](https://caddyserver.com/), which gets the TLS certificate
-automatically from Let's Encrypt, the `Caddyfile` is just:
+3000. For access from outside, a reverse proxy with TLS on the same server is
+put in front of it. An example for Apache, with the modules `proxy`,
+`proxy_http`, `headers`, and `ssl` enabled:
 
-```
-adina.example.com {
-    reverse_proxy localhost:3000
-}
+```apache
+<VirtualHost *:443>
+    ServerName adina.example.com
+
+    SSLEngine on
+    SSLCertificateFile    /etc/letsencrypt/live/adina.example.com/fullchain.pem
+    SSLCertificateKeyFile /etc/letsencrypt/live/adina.example.com/privkey.pem
+
+    ProxyPreserveHost On
+    RequestHeader set X-Forwarded-Proto "https"
+    ProxyPass        / http://127.0.0.1:3000/
+    ProxyPassReverse / http://127.0.0.1:3000/
+</VirtualHost>
 ```
 
-Other proxies like nginx work as well. They must set the headers
-`X-Forwarded-Proto` and `X-Forwarded-For` and, for nginx, allow large uploads
-(`client_max_body_size 1g;`). The application evaluates these headers, e.g. to
-mark the session cookie as secure.
+The application evaluates the headers `X-Forwarded-Proto` and
+`X-Forwarded-For` of the proxy, e.g. to mark the session cookie as secure.
+Apache sets `X-Forwarded-For` itself, but `X-Forwarded-Proto` only with the
+`RequestHeader` line above. Uploads can have up to 1 GB, which is also the
+default limit of Apache (`LimitRequestBody`, since version 2.4.54). Other
+proxies like nginx work as well when they set both headers and allow large
+uploads.
 
 ## CPU and memory settings
 
