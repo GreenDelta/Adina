@@ -23,7 +23,9 @@
 
 services:
   bioheating-db:
-    image: bioheating-db:latest
+    # the application creates the database schema when it connects to the
+    # empty database for the first time
+    image: postgres:18
     container_name: bioheating-db
     volumes:
       - ./data/db:/var/lib/postgresql/data

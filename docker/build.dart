@@ -19,12 +19,6 @@ void main(List<String> args) async {
     await build.all();
   } else {
     switch (args.first) {
-      case "docker-db":
-        {
-          await build
-            ..withDocker()
-            ..db();
-        }
       case "docker-app":
         {
           await build
@@ -109,18 +103,6 @@ class Build {
 
   Future<void> all() async {
     await app();
-    await db();
-  }
-
-  Future<void> db() async {
-    await File(
-      "${serverDir.path}/schema.sql",
-    ).copy("${appDir.path}/schema.sql");
-
-    if (_withDocker) {
-      await _ensureDataDirs();
-      await DockerImage.db(dockerDir).build();
-    }
   }
 
   Future<void> app() async {
@@ -166,14 +148,12 @@ class Build {
 
   Future<void> dockerAll() async {
     await app();
-    await db();
 
     final imagesDir = Dir(join(dockerDir, "images"));
     if (!await imagesDir.exists()) {
       await imagesDir.create(recursive: true);
     }
 
-    await DockerImage.db(dockerDir).save(imagesDir);
     await DockerImage.app(dockerDir).save(imagesDir);
   }
 
@@ -217,9 +197,6 @@ class DockerImage {
   final String file;
 
   DockerImage(this.dir, this.name, this.file);
-  DockerImage.db(this.dir)
-    : this.name = "bioheating-db",
-      this.file = "db.Dockerfile";
   DockerImage.app(this.dir)
     : this.name = "bioheating-app",
       this.file = "app.Dockerfile";

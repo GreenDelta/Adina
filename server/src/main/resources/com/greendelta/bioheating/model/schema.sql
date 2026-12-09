@@ -1,14 +1,12 @@
--- drop database if exists bioheating;
--- create database bioheating;
+-- The database schema; it is created by the application when it connects to
+-- an empty database (see Database.java).
 
-drop table if exists tbl_sequences cascade;
 create table tbl_sequences (
   seq_name varchar(255) not null primary key,
   seq_value bigint not null
 );
 insert into tbl_sequences(seq_name, seq_value) values('entity_seq', 0);
 
-drop table if exists tbl_users cascade;
 create table tbl_users (
     id int not null primary key,
     username varchar not null unique,
@@ -18,7 +16,6 @@ create table tbl_users (
     language varchar
 );
 
-drop table if exists tbl_buildings cascade;
 create table tbl_buildings (
     id int not null primary key,
     name varchar,
@@ -46,7 +43,6 @@ create table tbl_buildings (
     is_included boolean
 );
 
-drop table if exists tbl_streets cascade;
 create table tbl_streets (
     id int not null primary key,
     name varchar,
@@ -56,13 +52,11 @@ create table tbl_streets (
     osm_id bigint
 );
 
-drop table if exists tbl_maps cascade;
 create table tbl_maps (
     id int not null primary key,
     crs varchar
 );
 
-drop table if exists tbl_climate_regions cascade;
 create table tbl_climate_regions (
     id int not null primary key,
     number int,
@@ -71,7 +65,6 @@ create table tbl_climate_regions (
     station_id varchar
 );
 
-drop table if exists tbl_fuels cascade;
 create table tbl_fuels (
     id int not null primary key,
     ref_id varchar,
@@ -80,7 +73,6 @@ create table tbl_fuels (
     calorific_value double precision
 );
 
-drop table if exists tbl_projects cascade;
 create table tbl_projects (
     id int not null primary key,
     name varchar,
@@ -90,7 +82,6 @@ create table tbl_projects (
     f_climate_region int
 );
 
-drop table if exists tbl_solutions cascade;
 create table tbl_solutions (
     id int not null primary key,
     f_project int,
@@ -100,7 +91,6 @@ create table tbl_solutions (
     length double precision
 );
 
-drop table if exists tbl_solution_nodes cascade;
 create table tbl_solution_nodes (
     id int not null primary key,
     f_solution int,
@@ -109,7 +99,6 @@ create table tbl_solution_nodes (
     y double precision
 );
 
-drop table if exists tbl_solution_edges cascade;
 create table tbl_solution_edges (
     id int not null primary key,
     f_solution int,

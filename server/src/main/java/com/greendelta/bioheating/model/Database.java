@@ -4,12 +4,15 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import org.eclipse.persistence.jpa.PersistenceProvider;
+import org.slf4j.LoggerFactory;
 
 public class Database implements AutoCloseable {
 
@@ -27,6 +30,7 @@ public class Database implements AutoCloseable {
 		poolConf.setUsername(config.user);
 		poolConf.setPassword(config.password);
 		pool = new HikariDataSource(poolConf);
+		createSchemaIfEmpty();
 
 		// create the JPA persistence manager
 		var jpaConfig = new HashMap<>();
@@ -36,6 +40,42 @@ public class Database implements AutoCloseable {
 			"bio-heating",
 			jpaConfig
 		);
+	}
+
+	/// Creates the tables from `schema.sql` when the database does not contain
+	/// them yet. The schema is executed in a single transaction, so that the
+	/// tables are created completely or not at all. An existing schema is not
+	/// updated: after a change of the schema, the database needs to be reset.
+	private void createSchemaIfEmpty() {
+		try (var con = pool.getConnection()) {
+			var tables = con.getMetaData()
+				.getTables(null, null, "tbl_sequences", new String[]{"TABLE"});
+			try (tables) {
+				if (tables.next())
+					return;
+			}
+			var log = LoggerFactory.getLogger(getClass());
+			log.info("create the database schema");
+			con.setAutoCommit(false);
+			try (var stmt = con.createStatement()) {
+				stmt.execute(readSchema());
+				con.commit();
+			} catch (Exception e) {
+				con.rollback();
+				throw e;
+			}
+		} catch (Exception e) {
+			pool.close();
+			throw new IllegalStateException("Failed to create the database schema", e);
+		}
+	}
+
+	private static String readSchema() throws IOException {
+		try (var in = Database.class.getResourceAsStream("schema.sql")) {
+			if (in == null)
+				throw new IOException("schema.sql not found");
+			return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+		}
 	}
 
 	public <T extends BaseEntity> T getForId(Class<T> type, long id) {

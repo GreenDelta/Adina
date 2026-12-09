@@ -13,7 +13,14 @@ This is the server application developed in the [BIOHEATING](https://biogas.fnr.
 
 ## Running from source
 
-First, you need to create a Postgres database with the [database schema](./server/schema.sql) and settings as defined in the [application.properties](./server/src/main/resources/application.properties).
+First, you need a Postgres database with the settings as defined in the [application.properties](./server/src/main/resources/application.properties). The easiest way is to start one with Docker:
+
+```bash
+cd docker
+docker compose -f docker-compose.db-dev.yaml up -d
+```
+
+The server creates the tables from the [database schema](./server/src/main/resources/com/greendelta/bioheating/model/schema.sql) when it connects to an empty database. An existing schema is not updated, so after a change of the schema, the database needs to be reset (e.g. by deleting `docker/data/db`).
 
 The trained prediction model is packaged into the server: the [model training](./server/model-training/README.md) writes it into the server resources, and it is not under version control. Thus, train the model first; the server does not start without it.
 

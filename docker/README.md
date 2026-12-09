@@ -1,41 +1,19 @@
 # Docker setup
 
-For the Docker setup, we have two images that we need to build:
+The application runs in two containers: the official `postgres:18` image for
+the database and the image `bioheating-app` with the application server, which
+we build. The application creates the database schema when it connects to the
+empty database for the first time.
 
-+ `bioheating-db` - the database image
-+ `bioheating-app` - the image with the application server
-
-
-## Building all images
-
-To build both the database and application images and export them as compressed
-tarballs, use the `docker-all` command:
+To build the application image and export it as compressed tarball to
+`docker/images/`, use the `docker-all` command:
 
 ```bash
 dart run docker/build.dart docker-all
 ```
 
-This command will:
-+ Check that no containers (`bioheating-db`, `bioheating-app`) are currently
-  running
-+ Delete any existing images with these names
-+ Build both images
-+ Export them to `docker/images/` as `.tar.gz` files
-
-The exported files can then be transferred to a server for deployment.
-
-
-## Building the database image
-
-Build the `bioheating-db` image via the `docker/build.dart` script (see the
-`docker-db` command in the script):
-
-```bash
-dart run docker/build.dart docker-db
-```
-
-For running the database image, use `docker-compose.db-dev.yaml` to run just the
-database container (it contains additional details in its comments).
+For running only the database during development, use
+`docker-compose.db-dev.yaml` (it contains additional details in its comments).
 
 
 ## Building the application image
@@ -80,17 +58,14 @@ locally. The prediction model is packaged into the application image, so it
 must be trained first (see `server/model-training/README.md`). Copy these files
 to your server:
 
-+ `docker/images/bioheating-db.tar.gz`
 + `docker/images/bioheating-app.tar.gz`
 + `docker/docker-compose.yaml`
 
 Then, on the server:
 
 ```bash
-# Decompress and load the images
-gunzip bioheating-db.tar.gz bioheating-app.tar.gz
-
-docker load < bioheating-db.tar
+# Decompress and load the image
+gunzip bioheating-app.tar.gz
 docker load < bioheating-app.tar
 
 # Start the application
