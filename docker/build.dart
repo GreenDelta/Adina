@@ -56,19 +56,6 @@ String nameOf(FileSystemEntity e) => e.path.split(Platform.pathSeparator).last;
 String join(Dir dir, String name) =>
     "${dir.path}${Platform.pathSeparator}$name";
 
-Future<void> copyDir(Directory source, Dir dest) async {
-  await dest.create(recursive: true);
-  await for (final f in source.list(recursive: false)) {
-    final destPath = join(dest, nameOf(f));
-    if (f is Dir) {
-      final newDir = Dir(destPath);
-      await copyDir(f, newDir);
-    } else if (f is File) {
-      await f.copy(destPath);
-    }
-  }
-}
-
 /// Runs an executable with the given arguments.
 Future<String> run(String exec, List<String> args, Dir workDir) async {
   // add "cmd" extension for some commands on Windows
@@ -196,11 +183,8 @@ class Build {
     if (!await modDir.exists()) {
       await run("npm", ["install"], uiDir);
     }
+    // the UI is written to server/static and packaged into the JAR
     await run("npm", ["run", "build"], uiDir);
-    await copyDir(
-      Dir("${serverDir.path}/static"),
-      Dir("${appDir.path}/static"),
-    );
   }
 
   Future<void> _server() async {

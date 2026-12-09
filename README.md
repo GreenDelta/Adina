@@ -35,7 +35,7 @@ cd ui
 npm run dev
 ```
 
-This runs `webpack watch` mode, which automatically rebuilds the UI when source files change and outputs the built files to `server/static/`.
+This runs `webpack watch` mode, which automatically rebuilds the UI when source files change and outputs the built files to `server/static/`. When the server is started from the `server` folder, it serves the UI directly from there, so a reload in the browser shows the changes.
 
 For a production build:
 
@@ -44,7 +44,13 @@ cd ui
 npm run build
 ```
 
-This runs webpack in production mode and outputs the built files to `server/static/`.
+This runs webpack in production mode and outputs the built files to `server/static/`. The Maven build packages them into the JAR, so build the UI before the server. The JAR then contains the complete application and can be started from any folder:
+
+```bash
+cd server
+mvn package -DskipTests
+java -jar target/bioheating-tool-0.0.1-SNAPSHOT.jar
+```
 
 
 ## User types and limits

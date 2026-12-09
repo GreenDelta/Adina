@@ -6,9 +6,8 @@ WORKDIR /app
 RUN apt-get update
 RUN apt-get install -y libc6 libgomp1
 
-# copy the complete app folder
+# the server with the UI and the prediction model
 COPY app/server.jar /app/server.jar
-COPY app/static/ /app/static/
 
 # the data directory with the temporary files of uploads (uploads/); it is
 # mounted from the host, see docker-compose.yaml
