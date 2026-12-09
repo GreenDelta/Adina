@@ -289,6 +289,11 @@ export async function getFuels(): Promise<Res<Fuel[]>> {
 	return getJson<Fuel[]>("/api/fuels");
 }
 
+export async function getVersion(): Promise<Res<string>> {
+	const res = await getJson<{ version: string }>("/api/version");
+	return res.isErr ? Res.err(res.error) : Res.ok(res.value.version);
+}
+
 async function download(
 	input: RequestInfo | URL,
 	defaultName: string,

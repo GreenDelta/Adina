@@ -42,7 +42,7 @@ Publishing is a separate step. You need a GitHub personal access token
 ```bash
 echo <token> | docker login ghcr.io -u <github-user> --password-stdin
 
-# push the image with a version and as latest
+# push the image with the version of the pom.xml and as latest
 docker tag ghcr.io/greendelta/adina:latest ghcr.io/greendelta/adina:1.0.0
 docker push ghcr.io/greendelta/adina:1.0.0
 docker push ghcr.io/greendelta/adina:latest
@@ -78,8 +78,9 @@ docker compose pull
 docker compose up -d
 ```
 
-To install an update, run `docker compose pull` and `docker compose up -d`
-again; the database in `data/db` is kept.
+For access from outside, set up a reverse proxy with TLS, see below. To
+install an update, run `docker compose pull` and `docker compose up -d` again;
+the database in `data/db` is kept.
 
 Without the registry, the image can also be transferred as a file:
 
@@ -88,6 +89,25 @@ docker save ghcr.io/greendelta/adina:latest | gzip > adina.tar.gz   # locally
 docker load < adina.tar.gz                                        # on the server
 docker compose up -d
 ```
+
+## HTTPS with a reverse proxy
+
+The application itself only speaks HTTP and, as configured in the
+`docker-compose.yaml`, it is only reachable from the server itself on port
+3000. For access from outside, a reverse proxy with TLS is put in front of it.
+With [Caddy](https://caddyserver.com/), which gets the TLS certificate
+automatically from Let's Encrypt, the `Caddyfile` is just:
+
+```
+adina.example.com {
+    reverse_proxy localhost:3000
+}
+```
+
+Other proxies like nginx work as well. They must set the headers
+`X-Forwarded-Proto` and `X-Forwarded-For` and, for nginx, allow large uploads
+(`client_max_body_size 1g;`). The application evaluates these headers, e.g. to
+mark the session cookie as secure.
 
 ## CPU and memory settings
 

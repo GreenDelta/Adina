@@ -63,7 +63,7 @@ This runs webpack in production mode and outputs the built files to `server/stat
 ```bash
 cd server
 mvn package -DskipTests
-java -jar target/bioheating-tool-0.0.1-SNAPSHOT.jar
+java -jar target/bioheating-tool-1.0.0.jar
 ```
 
 

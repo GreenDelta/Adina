@@ -35,6 +35,7 @@ export const de: Messages = {
 	},
 	about: {
 		title: "Über das Tool",
+		version: "Version {{version}}",
 		intro:
 			"Das BIOHEATING-Tool schätzt den Wärmebedarf von Gebäuden ab und unterstützt beim Entwurf lokaler Wärmenetze. Es wurde im <1>Projekt BIOHEATING</1> entwickelt.",
 		features: "Funktionen",

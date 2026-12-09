@@ -57,6 +57,8 @@ public class AuthConfig {
 				authorize
 					.requestMatchers("/api/users/login", "/api/users/logout")
 					.permitAll()
+					.requestMatchers(HttpMethod.GET, "/api/version")
+					.permitAll()
 					.requestMatchers(HttpMethod.GET, "/api/users")
 					.hasRole("ADMIN")
 					.requestMatchers(HttpMethod.POST, "/api/users")

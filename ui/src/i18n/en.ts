@@ -35,6 +35,7 @@ export const en = {
 	},
 	about: {
 		title: "About",
+		version: "Version {{version}}",
 		intro:
 			"The BIOHEATING tool estimates the heat demand of buildings and helps to draft local heating networks. It was developed in the <1>BIOHEATING project</1>.",
 		features: "Features",

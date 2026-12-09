@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import * as api from "./api";
 import { FluidBreadcrumbRow } from "./components/navi";
 
 const PROJECT_URL =
@@ -10,6 +11,12 @@ const SOPHENA_URL = "https://github.com/GreenDelta/Sophena";
 /// without login.
 export const AboutPage = () => {
 	const { t } = useTranslation();
+	const [version, setVersion] = useState<string | null>(null);
+	useEffect(() => {
+		api.getVersion().then((res) => {
+			if (res.isOk) setVersion(res.value);
+		});
+	}, []);
 	return (
 		<div className="container-fluid">
 			<FluidBreadcrumbRow
@@ -19,6 +26,9 @@ export const AboutPage = () => {
 			<div className="row justify-content-center">
 				<div className="col-12 col-md-10 col-lg-8">
 					<h3 className="mb-3">{t("about.title")}</h3>
+					{version && (
+						<p className="text-muted">{t("about.version", { version })}</p>
+					)}
 					<p>
 						<Trans
 							i18nKey="about.intro"

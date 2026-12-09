@@ -39,7 +39,9 @@ services:
       context: ..
     container_name: adina
     ports:
-      - "3000:3000"
+      # only reachable from this host; on a server, a reverse proxy with TLS
+      # is put in front of it, see docker/README.md
+      - "127.0.0.1:3000:3000"
     mem_limit: 2560m
     restart: unless-stopped
     environment:
