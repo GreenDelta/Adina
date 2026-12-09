@@ -26,13 +26,14 @@ public class DataConfig {
 		@Value("${db.user:postgres}") String user,
 		@Value("${db.password}") String password,
 		@Value("${db.host:localhost}") String host,
-		@Value("${db.port:5432}") int port
+		@Value("${db.port:5432}") int port,
+		@Value("${app.admin-password}") String adminPassword
 	) {
 		db = Database.of(name)
 			.withUser(user, password)
 			.withHost(host, port)
 			.connect();
-		ensureBaseData(db);
+		ensureBaseData(db, adminPassword);
 		return db;
 	}
 
@@ -43,7 +44,10 @@ public class DataConfig {
 		}
 	}
 
-	private void ensureBaseData(Database db) {
+	/// When the database has no admin yet, it is a new installation: the first
+	/// admin `admin` is created with the configured password, and the base data
+	/// are imported. Without a password, the application does not start.
+	private void ensureBaseData(Database db, String adminPassword) {
 		var log = LoggerFactory.getLogger(getClass());
 
 		log.info("check that there is at least one admin in the database");
@@ -54,8 +58,14 @@ public class DataConfig {
 			}
 		}
 
-		log.info("create default `admin`");
-		createDefaultAdmin(db);
+		if (adminPassword == null || adminPassword.isBlank()) {
+			throw new IllegalStateException(
+				"The database has no admin yet: set the password of the first admin"
+					+ " `admin` with the environment variable APP_ADMIN_PASSWORD"
+			);
+		}
+		log.info("create the first admin `admin`");
+		createAdmin(db, adminPassword.strip());
 
 		int regionCount = importClimateRegions(db);
 		if (regionCount >= 0) {
@@ -72,11 +82,11 @@ public class DataConfig {
 		}
 	}
 
-	private void createDefaultAdmin(Database db) {
-		var hash = User.hashPassword("admin").orElseThrow();
+	private void createAdmin(Database db, String password) {
+		var hash = User.hashPassword(password).orElseThrow();
 		var admin = new User()
 			.name("admin")
-			.fullName("Default Administrator")
+			.fullName("Administrator")
 			.password(hash)
 			.type(UserType.ADMIN);
 		db.insert(admin);

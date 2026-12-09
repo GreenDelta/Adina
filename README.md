@@ -27,6 +27,8 @@ docker compose -f docker-compose.db-dev.yaml up -d
 
 The server creates the tables from the [database schema](./server/src/main/resources/com/greendelta/bioheating/model/schema.sql) when it connects to an empty database. An existing schema is not updated, so after a change of the schema, the database needs to be reset (e.g. by deleting `docker/data/db`).
 
+With an empty database, the server also creates the first admin `admin`. Its password is set with the environment variable `APP_ADMIN_PASSWORD`, e.g. `APP_ADMIN_PASSWORD=<password> mvn spring-boot:run` or in the run configuration of the IDE. It is only needed for this first start.
+
 The trained prediction model is packaged into the server: the [model training](./server/model-training/README.md) writes it into the server resources, and it is not under version control. Thus, train the model first; the server does not start without it.
 
 The server writes temporary files of uploads and exports into the data directory that is set by the property `app.data-dir` or the environment variable `APP_DATA_DIR` (default: `./app`, relative to the folder from which the server is started).

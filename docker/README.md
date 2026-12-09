@@ -28,7 +28,8 @@ docker compose down           # stop
 
 The database files are stored in `data/db` and are kept across updates. To
 start with an empty database, stop the application and delete this folder
-(with `sudo`, as it is created by Docker).
+(with `sudo`, as it is created by Docker). For a new database, the password of
+the first admin is required, see below.
 
 For development, [docker-compose.db-dev.yaml](./docker-compose.db-dev.yaml)
 starts only the database on port 5432, see the main README.
@@ -52,10 +53,24 @@ settings on GitHub. Note that the image contains the prediction model. With a
 label in the Dockerfile, the package is linked to the GitHub repository and
 gets its access rights.
 
+## The first admin
+
+With an empty database, the application creates the first admin `admin` with
+the password from the environment variable `APP_ADMIN_PASSWORD`; without it,
+the application does not start. Put it into a file `.env` next to the
+`docker-compose.yaml` before the first start:
+
+```
+APP_ADMIN_PASSWORD=<password>
+```
+
+The password is only used for creating the admin, so the file can be deleted
+afterward.
+
 ## Installing on a server
 
-Copy the `docker-compose.yaml` to a folder on the server and run in this
-folder:
+Copy the `docker-compose.yaml` to a folder on the server, create the `.env`
+file for the first admin (see above), and run in this folder:
 
 ```bash
 docker login ghcr.io          # only for a private package; scope read:packages

@@ -44,6 +44,9 @@ services:
     restart: unless-stopped
     environment:
       DB_HOST: db
+      # the password of the first admin `admin` of a new installation, e.g.
+      # from a .env file next to this file; see docker/README.md
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
       # background tasks, see the main README.md
       APP_TASKS_MAX_PARALLEL: 2
       APP_CALCULATION_THREADS: 0
