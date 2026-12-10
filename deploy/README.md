@@ -35,7 +35,7 @@ the first admin is required, see below.
 
 For development, [docker-compose.db-dev.yaml](./docker-compose.db-dev.yaml)
 starts only the database on port 5432, see
-[doc/development.md](../doc/development.md).
+[Development](../doc/Development.md).
 
 ## Publishing to the GitHub Container Registry
 
@@ -72,7 +72,8 @@ parameters with their default values and descriptions. The essentials:
 * **Memory and CPU:** imports, updates, and network calculations run as
   background tasks; `APP_TASKS_MAX_PARALLEL` of them at the same time, each
   calculation with `APP_CALCULATION_THREADS` threads. `APP_MEMORY_LIMIT` is
-  the memory of the application, see [Sizing a server](#sizing-a-server).
+  the memory of the application, see
+  [Server sizing](../doc/Server-Sizing.md).
 * **User limits:** an admin assigns each user a type (starter, advanced,
   professional) that limits the number of connected buildings, projects, and
   the upload size (`APP_LIMITS_*`). Admins have no limits.
@@ -135,29 +136,3 @@ Apache sets `X-Forwarded-For` itself, but `X-Forwarded-Proto` only with the
 default limit of Apache (`LimitRequestBody`, since version 2.4.54). Other
 proxies like nginx work as well when they set both headers and allow large
 uploads.
-
-## Sizing a server
-
-The server logs a line for each finished task with its waiting and running
-time:
-
-```
-Finished CALCULATION task 6e8a…: ok; waited 0 ms, ran 5312 ms
-```
-
-To find a good configuration, run representative projects (e.g. with 100,
-1000, and 5000 buildings) one after another and in parallel, and compare these
-times with the CPU and memory usage:
-
-```bash
-docker compose logs app | grep "Finished .* task"
-docker stats
-```
-
-A rough estimate is then:
-
-* CPU cores: parallel tasks × threads per calculation
-* memory: base memory of the server + parallel tasks × memory of a large task
-
-With the log level `DEBUG` for the tasks (see `.env.example`), the server also
-logs the number of waiting tasks and the used memory.

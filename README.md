@@ -35,20 +35,18 @@ file of the `deploy` folder. See also the [README.md](./deploy/README.md) file
 in that folder.
 
 
-## Building from scratch
+## Documentation
 
-Adina is a Spring-Boot application. The user interface is built with TypeScript
-and React. How to run Adina from source and develop the server and the user
-interface is described in [doc/development.md](./doc/development.md). When you
-want to build the application from scratch, you also need to train the
-prediction model. This is described in [this
-document](./server/model-training/README.md).
-
-
-## Further documentation
-
-In these documents you can find additional information regarding the specific
-topics:
+* [Deployment](./deploy/README.md): building and publishing the Docker image,
+  the configuration, and installing Adina on a server with HTTPS
+* [Server sizing](./doc/Server-Sizing.md): the resources a server needs, with
+  measurements and an estimate for different numbers of users
+* [Development](./doc/Development.md): running Adina from source and developing
+  the Spring Boot server and the TypeScript/React user interface
+* [Model training](./server/model-training/README.md): training and validating
+  the prediction model, which is needed to build Adina from source
+* [Excel format](./doc/Excel-Format.md): the format for importing and updating
+  building data
 
 
 ## License
