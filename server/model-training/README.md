@@ -126,7 +126,7 @@ The trained models are saved to the resources of the server (not under version
 control), from where they are packaged into the JAR:
 
 ```
-../src/main/resources/com/greendelta/bioheating/predict/
+../src/main/resources/com/greendelta/adina/predict/
   demand-model.ubj    # the annual heat demand in kWh
   peak-model.ubj      # the peak load in kW
   config.json         # the corrections of the model outputs

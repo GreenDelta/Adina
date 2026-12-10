@@ -19,7 +19,7 @@ COPY server/pom.xml ./
 COPY server/src ./src
 COPY --from=ui /build/server/static ./static
 RUN for f in demand-model.ubj peak-model.ubj config.json; do \
-      test -f src/main/resources/com/greendelta/bioheating/predict/$f \
+      test -f src/main/resources/com/greendelta/adina/predict/$f \
       || { echo "the prediction model is missing: $f; train it first"; exit 1; }; \
     done
 RUN --mount=type=cache,target=/root/.m2 \
@@ -29,7 +29,7 @@ RUN --mount=type=cache,target=/root/.m2 \
 FROM eclipse-temurin:25-jre
 # links the package in the GitHub Container Registry to the repository, so
 # that it gets the access rights of the repository
-LABEL org.opencontainers.image.source=https://github.com/GreenDelta/bioheating-tool
+LABEL org.opencontainers.image.source=https://github.com/GreenDelta/Adina
 # XGBoost needs the OpenMP runtime
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libgomp1 \

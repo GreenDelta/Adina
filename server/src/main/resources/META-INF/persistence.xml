@@ -4,19 +4,19 @@
 						 xmlns="https://jakarta.ee/xml/ns/persistence" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 						 xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
 
-	<persistence-unit name="bio-heating" transaction-type="RESOURCE_LOCAL">
+	<persistence-unit name="adina" transaction-type="RESOURCE_LOCAL">
 		<provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
-		<class>com.greendelta.bioheating.model.Building</class>
-		<class>com.greendelta.bioheating.model.ClimateRegion</class>
-		<class>com.greendelta.bioheating.model.Fuel</class>
-		<class>com.greendelta.bioheating.model.GeoMap</class>
-		<class>com.greendelta.bioheating.model.Project</class>
-		<class>com.greendelta.bioheating.model.Solution</class>
-		<class>com.greendelta.bioheating.model.SolutionEdge</class>
-		<class>com.greendelta.bioheating.model.SolutionNode</class>
-		<class>com.greendelta.bioheating.model.Street</class>
-		<class>com.greendelta.bioheating.model.User</class>
-		<class>com.greendelta.bioheating.model.CoordinateConverter</class>
+		<class>com.greendelta.adina.model.Building</class>
+		<class>com.greendelta.adina.model.ClimateRegion</class>
+		<class>com.greendelta.adina.model.Fuel</class>
+		<class>com.greendelta.adina.model.GeoMap</class>
+		<class>com.greendelta.adina.model.Project</class>
+		<class>com.greendelta.adina.model.Solution</class>
+		<class>com.greendelta.adina.model.SolutionEdge</class>
+		<class>com.greendelta.adina.model.SolutionNode</class>
+		<class>com.greendelta.adina.model.Street</class>
+		<class>com.greendelta.adina.model.User</class>
+		<class>com.greendelta.adina.model.CoordinateConverter</class>
 		<shared-cache-mode>ALL</shared-cache-mode>
 
 		<properties>

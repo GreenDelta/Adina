@@ -28,7 +28,7 @@ TARGET_NAMES = ["heat demand", "peak load"]
 # The model folder in the resources of the server. The two models and the model
 # configuration are packaged from there into the JAR of the server.
 MODEL_DIR = (
-    Path(__file__).parent / "../src/main/resources/com/greendelta/bioheating/predict"
+    Path(__file__).parent / "../src/main/resources/com/greendelta/adina/predict"
 ).resolve()
 DEMAND_MODEL_FILE = MODEL_DIR / "demand-model.ubj"
 PEAK_MODEL_FILE = MODEL_DIR / "peak-model.ubj"

@@ -116,11 +116,11 @@ Whether the memory and CPU fit the usage is described in
 
 **Backup:** the database contains all users and projects. It is saved while
 the application is running with `pg_dump`; replace `postgres` and
-`bioheating` when `DB_USER` and `DB_NAME` are set differently in the `.env`
+`adina` when `DB_USER` and `DB_NAME` are set differently in the `.env`
 file:
 
 ```bash
-docker compose exec -T db pg_dump -U postgres -Fc bioheating > adina-$(date +%F).dump
+docker compose exec -T db pg_dump -U postgres -Fc adina > adina-$(date +%F).dump
 ```
 
 Run this regularly, e.g. daily with cron, and store the dumps on another
@@ -132,7 +132,7 @@ start only the database first with `docker compose up -d db`.
 
 ```bash
 docker compose stop app
-docker compose exec -T db pg_restore -U postgres -d bioheating --clean --if-exists < adina-2026-12-10.dump
+docker compose exec -T db pg_restore -U postgres -d adina --clean --if-exists < adina-2026-12-10.dump
 docker compose up -d
 ```
 

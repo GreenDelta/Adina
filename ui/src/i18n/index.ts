@@ -10,7 +10,7 @@ export function isLanguage(s: unknown): s is Language {
 	return typeof s === "string" && (LANGUAGES as readonly string[]).includes(s);
 }
 
-const STORAGE_KEY = "bioheating.language";
+const STORAGE_KEY = "adina.language";
 
 /// The default language when the user has not selected one: German when it is
 /// the language of the browser (`de`, `de-DE`, `de-AT`, ...), otherwise

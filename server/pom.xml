@@ -10,10 +10,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.greendelta</groupId>
-	<artifactId>bioheating-tool</artifactId>
+	<artifactId>adina</artifactId>
 	<version>1.0.0</version>
-	<name>bioheating-tool</name>
-	<description>The BioHeating Tool</description>
+	<name>Adina</name>
+	<description>Adina: heat demand estimation and heating network design</description>
 	<url/>
 	<licenses>
 		<license/>

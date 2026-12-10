@@ -26,8 +26,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-bioheating}
-      POSTGRES_DB: ${DB_NAME:-bioheating}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-adina}
+      POSTGRES_DB: ${DB_NAME:-adina}
       PGDATA: /var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]

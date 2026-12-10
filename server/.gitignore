@@ -7,8 +7,8 @@ static/
 !**/src/main/**/target/
 !**/src/test/**/target/
 # the trained prediction model, see model-training/README.md
-src/main/resources/com/greendelta/bioheating/predict/*.ubj
-src/main/resources/com/greendelta/bioheating/predict/config.json
+src/main/resources/com/greendelta/adina/predict/*.ubj
+src/main/resources/com/greendelta/adina/predict/config.json
 # local data directory with the uploads (app/uploads)
 /app/
 

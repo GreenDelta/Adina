@@ -14,7 +14,7 @@ docker compose -f docker-compose.db-dev.yaml up -d
 ```
 
 The server creates the tables from the
-[database schema](../server/src/main/resources/com/greendelta/bioheating/model/schema.sql)
+[database schema](../server/src/main/resources/com/greendelta/adina/model/schema.sql)
 when it connects to an empty database. An existing schema is not updated, so
 after a change of the schema, the database needs to be reset (e.g. by deleting
 `deploy/data/db`).
@@ -61,7 +61,7 @@ cd ui
 npm run build
 cd ../server
 mvn package -DskipTests
-java -jar target/bioheating-tool-1.0.0.jar
+java -jar target/adina-1.0.0.jar
 ```
 
 The Maven build packages the user interface from `server/static/` into the
