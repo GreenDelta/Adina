@@ -2,7 +2,6 @@ package com.greendelta.bioheating.services;
 
 import com.greendelta.bioheating.config.UserLimitsConfig;
 import com.greendelta.bioheating.model.Database;
-import com.greendelta.bioheating.model.Project;
 import com.greendelta.bioheating.model.User;
 import com.greendelta.bioheating.model.UserType;
 import com.greendelta.bioheating.services.ErrorCode.Coded;
@@ -22,10 +21,14 @@ public class UserService {
 
 	private final Database db;
 	private final UserLimitsConfig limits;
+	private final ProjectService projects;
 
-	public UserService(Database db, UserLimitsConfig limits) {
+	public UserService(
+		Database db, UserLimitsConfig limits, ProjectService projects
+	) {
 		this.db = db;
 		this.limits = limits;
+		this.projects = projects;
 	}
 
 	public UserLimits limitsOf(User user) {
@@ -103,15 +106,16 @@ public class UserService {
 	}
 
 	public Coded<Void> delete(User user) {
-		if (user == null) return ErrorCode.USER_NOT_FOUND.fail("No user provided");
-		if (user.isAdmin()) return ErrorCode.ADMIN_NOT_DELETABLE.fail(
-			"Admins cannot be deleted"
-		);
+		if (user == null)
+			return ErrorCode.USER_NOT_FOUND.fail("No user provided");
+		if (user.isAdmin())
+			return ErrorCode.ADMIN_NOT_DELETABLE.fail("Admins cannot be deleted");
+
 		// delete all projects of that user
-		for (var p : db.getAll(Project.class)) {
-			if (user.equals(p.user())) {
-				db.delete(p);
-			}
+		for (var p : projects.getProjects(user)) {
+			var res = projects.delete(p);
+			if (res.isError())
+				return ErrorCode.PROJECT_DELETE_FAILED.wrap(res);
 		}
 		db.delete(user);
 		return Coded.ok(null);

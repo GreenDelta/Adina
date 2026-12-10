@@ -2,6 +2,7 @@ package com.greendelta.bioheating.services;
 
 import com.greendelta.bioheating.model.Database;
 import com.greendelta.bioheating.model.Project;
+import com.greendelta.bioheating.model.Solution;
 import com.greendelta.bioheating.model.User;
 import java.util.Comparator;
 import java.util.List;
@@ -44,9 +45,16 @@ public class ProjectService {
 			: Optional.empty();
 	}
 
+	/// Deletes the project with its solutions.
 	public Res<Void> delete(Project project) {
-		if (project == null) return Res.error("no project given");
+		if (project == null)
+			return Res.error("no project given");
 		try {
+			for (var s : db.getAll(Solution.class)) {
+				if (project.equals(s.project())) {
+					db.delete(s);
+				}
+			}
 			db.delete(project);
 			return Res.ok();
 		} catch (Exception e) {
