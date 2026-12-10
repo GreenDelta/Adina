@@ -9,7 +9,9 @@
 #
 # Note: The data/db folder is owned by Docker (root), so you
 # may need sudo to delete it:
-#   sudo rm -rf docker/data/db
+#   sudo rm -rf deploy/data/db
+
+name: adina-dev
 
 services:
   db:

@@ -6,8 +6,8 @@ with the official `postgres:18` image; the application creates the database
 schema when it connects to the empty database for the first time. The
 [docker-compose.yaml](./docker-compose.yaml) defines both services; their
 configuration is read from a file `.env` next to it (see
-[.env.example](./.env.example) and the main README). All commands below are
-run in the `docker` folder.
+[Configuration](#configuration)). All commands below are run in the `deploy`
+folder.
 
 ## Building the image
 
@@ -56,12 +56,30 @@ settings on GitHub. Note that the image contains the prediction model. With a
 label in the Dockerfile, the package is linked to the GitHub repository and
 gets its access rights.
 
-## The first admin
+## Configuration
 
-With an empty database, the application creates the first admin `admin` with
-the password `APP_ADMIN_PASSWORD` from the `.env` file; without it, the
-application does not start. The password is only used for creating the admin,
-so it can be removed from the `.env` file afterward.
+The configuration is read from the file `.env` next to the
+`docker-compose.yaml`. The template [.env.example](./.env.example) contains all
+parameters with their default values and descriptions. The essentials:
+
+* **First admin:** with an empty database, the application creates the first
+  admin `admin` with the password `APP_ADMIN_PASSWORD`; without it, the
+  application does not start. The password is only used for creating the
+  admin, so it can be removed from the `.env` file afterward.
+* **Database:** `DB_NAME`, `DB_USER`, and `DB_PASSWORD` are used to create the
+  database on the first start; the database is only reachable by the
+  application.
+* **Memory and CPU:** imports, updates, and network calculations run as
+  background tasks; `APP_TASKS_MAX_PARALLEL` of them at the same time, each
+  calculation with `APP_CALCULATION_THREADS` threads. `APP_MEMORY_LIMIT` is
+  the memory of the application, see [Sizing a server](#sizing-a-server).
+* **User limits:** an admin assigns each user a type (starter, advanced,
+  professional) that limits the number of connected buildings, projects, and
+  the upload size (`APP_LIMITS_*`). Admins have no limits.
+
+Independent of the configuration, an upload can have at most 1 GB, a user can
+have only one waiting or running task at a time, and the buildings of a
+project can cover at most 10 km × 10 km.
 
 ## Installing on a server
 
@@ -118,13 +136,28 @@ default limit of Apache (`LimitRequestBody`, since version 2.4.54). Other
 proxies like nginx work as well when they set both headers and allow large
 uploads.
 
-## Checking the resource usage
+## Sizing a server
 
-The memory and CPU settings are described in the `.env.example`, and how to
-find good values in the section [Sizing a server](../README.md#sizing-a-server)
-of the main README. To check the task times and the resource usage:
+The server logs a line for each finished task with its waiting and running
+time:
+
+```
+Finished CALCULATION task 6e8a…: ok; waited 0 ms, ran 5312 ms
+```
+
+To find a good configuration, run representative projects (e.g. with 100,
+1000, and 5000 buildings) one after another and in parallel, and compare these
+times with the CPU and memory usage:
 
 ```bash
 docker compose logs app | grep "Finished .* task"
 docker stats
 ```
+
+A rough estimate is then:
+
+* CPU cores: parallel tasks × threads per calculation
+* memory: base memory of the server + parallel tasks × memory of a large task
+
+With the log level `DEBUG` for the tasks (see `.env.example`), the server also
+logs the number of waiting tasks and the used memory.

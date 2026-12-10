@@ -1,4 +1,4 @@
-# Runs the application with its database, see docker/README.md.
+# Runs the application with its database, see deploy/README.md.
 #
 #   docker compose build      # build the image from the sources
 #   docker compose pull       # or: get the image from the registry
@@ -10,6 +10,9 @@
 #
 # The database files are stored in data/db; they may be owned by root, so
 # you may need sudo to delete them.
+
+# the project name, independent of the folder of this file
+name: adina
 
 services:
   db:
@@ -39,7 +42,7 @@ services:
     container_name: adina
     ports:
       # only reachable from this host; on a server, a reverse proxy with TLS
-      # is put in front of it, see docker/README.md
+      # is put in front of it, see deploy/README.md
       - "127.0.0.1:3000:3000"
     mem_limit: ${APP_MEMORY_LIMIT:-2560m}
     restart: unless-stopped

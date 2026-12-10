@@ -2,7 +2,7 @@
 # server/src/main/resources is not under version control but must be included
 .git/
 .devcontainer/
-docker/
+deploy/
 doc/
 **/node_modules/
 server/target/

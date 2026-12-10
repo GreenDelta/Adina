@@ -9,7 +9,7 @@ the user interface Node.js.
 **Database:** start a PostgreSQL database with Docker:
 
 ```bash
-cd docker
+cd deploy
 docker compose -f docker-compose.db-dev.yaml up -d
 ```
 
@@ -17,7 +17,7 @@ The server creates the tables from the
 [database schema](../server/src/main/resources/com/greendelta/bioheating/model/schema.sql)
 when it connects to an empty database. An existing schema is not updated, so
 after a change of the schema, the database needs to be reset (e.g. by deleting
-`docker/data/db`).
+`deploy/data/db`).
 
 **Prediction model:** the model is packaged into the server, but it is not
 under version control. Train it first (see the
@@ -36,7 +36,7 @@ mvn spring-boot:run
 On the first start with an empty database, the password of the first admin
 must be set with the environment variable `APP_ADMIN_PASSWORD`, e.g.
 `APP_ADMIN_PASSWORD=<password> mvn spring-boot:run`. All parameters of
-[.env.example](../docker/.env.example) can be set as environment variables in
+[.env.example](../deploy/.env.example) can be set as environment variables in
 the same way.
 
 XGBoost needs the JVM option `--enable-native-access=ALL-UNNAMED`. Maven and
