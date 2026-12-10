@@ -87,8 +87,8 @@ How the values were derived:
   server size. The database container has a fixed limit of 768 MB in the
   [docker-compose.yaml](../deploy/docker-compose.yaml), which may be raised
   for larger installations.
-* **vCPU:** one core per parallel task with `APP_CALCULATION_THREADS=1`, plus
-  one for the database and the operating system.
+* **vCPU:** one core per parallel task with one thread per calculation (the
+  default), plus one for the database and the operating system.
 * **Disk:** with the upload limits, a project has up to about 1,600, 4,000, or
   8,000 buildings. With 2 projects per user, this is on average about 9 MB per
   user. On top of this, about 5 GB are needed for the Docker images, the
@@ -100,9 +100,10 @@ up to about 10 seconds.
 
 ## Recommendations
 
-* Set `APP_CALCULATION_THREADS=1` when more than two tasks run in parallel.
-  This uses the cores for parallel tasks instead of a few faster
-  calculations, and the CPU load is easier to plan.
+* Keep `APP_CALCULATION_THREADS=1` (the default). This uses the cores for
+  parallel tasks instead of a few slightly faster calculations, and the CPU
+  load is easier to plan. More threads only make sense for a server with many
+  cores and few parallel tasks.
 * Admins have no limits. A calculation with 1,000 connected buildings already
   takes about 16 seconds and 700 MB; much larger calculations can exceed the
   memory of a small configuration.

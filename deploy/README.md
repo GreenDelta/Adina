@@ -1,60 +1,38 @@
-# Docker
+# Installing Adina on a server
 
-The application is distributed as a single image, `ghcr.io/greendelta/adina`,
-that contains the server, the UI, and the prediction model. It runs together
-with the official `postgres:18` image; the application creates the database
-schema when it connects to the empty database for the first time. The
-[docker-compose.yaml](./docker-compose.yaml) defines both services; their
-configuration is read from a file `.env` next to it (see
-[Configuration](#configuration)). All commands below are run in the `deploy`
-folder.
+Adina is distributed as the Docker image `ghcr.io/greendelta/adina`, which
+contains the server, the user interface, and the prediction model. It runs
+together with the official `postgres:18` image. Both services are defined in
+the [docker-compose.yaml](./docker-compose.yaml) of this folder, and their
+configuration is read from a file `.env` next to it. Docker with Compose 2.24
+or newer is required.
 
-## Building the image
+## Installation
 
-The image is built from the sources in a multi-stage
-[Dockerfile](../Dockerfile), so only Docker is required. The prediction model
-is not under version control and must be trained first (see
-[model training](../server/model-training/README.md)).
+Copy the `docker-compose.yaml` and the `.env.example` to a folder on the
+server, create the `.env` file from the template, and set at least the
+password of the first admin, `APP_ADMIN_PASSWORD` (see
+[Configuration](#configuration)). Then run in this folder:
 
 ```bash
-docker compose build
+docker login ghcr.io          # only for a private package; scope read:packages
+docker compose pull
+docker compose up -d
 ```
 
-## Running locally
+The application then runs on port 3000, but it is only reachable from the
+server itself; for access from outside, set up a reverse proxy with HTTPS, see
+[below](#https-with-a-reverse-proxy). The database files are stored in the
+folder `data/db`; the application creates the database schema when it
+connects to the empty database for the first time.
+
+Without the registry, the image can also be transferred as a file:
 
 ```bash
-docker compose up -d          # start; the UI runs on http://localhost:3000
-docker compose logs -f app    # show the server log
-docker compose down           # stop
+docker save ghcr.io/greendelta/adina:latest | gzip > adina.tar.gz   # locally
+docker load < adina.tar.gz                                        # on the server
+docker compose up -d
 ```
-
-The database files are stored in `data/db` and are kept across updates. To
-start with an empty database, stop the application and delete this folder
-(with `sudo`, as it is created by Docker). For a new database, the password of
-the first admin is required, see below.
-
-For development, [docker-compose.db-dev.yaml](./docker-compose.db-dev.yaml)
-starts only the database on port 5432, see
-[Development](../doc/Development.md).
-
-## Publishing to the GitHub Container Registry
-
-Publishing is a separate step. You need a GitHub personal access token
-(classic) with the scope `write:packages`:
-
-```bash
-echo <token> | docker login ghcr.io -u <github-user> --password-stdin
-
-# push the image with the version of the pom.xml and as latest
-docker tag ghcr.io/greendelta/adina:latest ghcr.io/greendelta/adina:1.0.0
-docker push ghcr.io/greendelta/adina:1.0.0
-docker push ghcr.io/greendelta/adina:latest
-```
-
-A new package on GitHub is private. Its visibility is changed in the package
-settings on GitHub. Note that the image contains the prediction model. With a
-label in the Dockerfile, the package is linked to the GitHub repository and
-gets its access rights.
 
 ## Configuration
 
@@ -81,30 +59,6 @@ parameters with their default values and descriptions. The essentials:
 Independent of the configuration, an upload can have at most 1 GB, a user can
 have only one waiting or running task at a time, and the buildings of a
 project can cover at most 10 km × 10 km.
-
-## Installing on a server
-
-Copy the `docker-compose.yaml` and the `.env.example` to a folder on the
-server, create the `.env` file from the template, set at least
-`APP_ADMIN_PASSWORD`, and run in this folder:
-
-```bash
-docker login ghcr.io          # only for a private package; scope read:packages
-docker compose pull
-docker compose up -d
-```
-
-For access from outside, set up a reverse proxy with TLS, see below. To
-install an update, run `docker compose pull` and `docker compose up -d` again;
-the database in `data/db` is kept.
-
-Without the registry, the image can also be transferred as a file:
-
-```bash
-docker save ghcr.io/greendelta/adina:latest | gzip > adina.tar.gz   # locally
-docker load < adina.tar.gz                                        # on the server
-docker compose up -d
-```
 
 ## HTTPS with a reverse proxy
 
@@ -136,3 +90,53 @@ Apache sets `X-Forwarded-For` itself, but `X-Forwarded-Proto` only with the
 default limit of Apache (`LimitRequestBody`, since version 2.4.54). Other
 proxies like nginx work as well when they set both headers and allow large
 uploads.
+
+## Operation
+
+All commands are run in the folder of the `docker-compose.yaml`.
+
+**Updates:** get the new image and restart the application; the database in
+`data/db` is kept:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+**Status and logs:**
+
+```bash
+docker compose ps             # the state of the services
+docker compose logs -f app    # the server log
+docker stats                  # the CPU and memory usage
+```
+
+Whether the memory and CPU fit the usage is described in
+[Server sizing](../doc/Server-Sizing.md).
+
+**Backup:** the database contains all users and projects. It is saved while
+the application is running with `pg_dump`; replace `postgres` and
+`bioheating` when `DB_USER` and `DB_NAME` are set differently in the `.env`
+file:
+
+```bash
+docker compose exec -T db pg_dump -U postgres -Fc bioheating > adina-$(date +%F).dump
+```
+
+Run this regularly, e.g. daily with cron, and store the dumps on another
+machine. Also keep a copy of the `.env` file. A copy of the folder `data/db`
+is not a reliable backup while the database is running.
+
+**Restore:** a dump replaces the data of the database. For a new installation,
+start only the database first with `docker compose up -d db`.
+
+```bash
+docker compose stop app
+docker compose exec -T db pg_restore -U postgres -d bioheating --clean --if-exists < adina-2026-12-10.dump
+docker compose up -d
+```
+
+**Starting with an empty database:** stop the application with
+`docker compose down` and delete the folder `data/db` (with `sudo`, as it is
+created by Docker). On the next start, the database is created again, which
+requires the password of the first admin in the `.env` file.

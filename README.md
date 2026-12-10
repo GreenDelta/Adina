@@ -37,14 +37,16 @@ in that folder.
 
 ## Documentation
 
-* [Deployment](./deploy/README.md): building and publishing the Docker image,
-  the configuration, and installing Adina on a server with HTTPS
+* [Installation](./deploy/README.md): installing Adina on a server, the
+  configuration, HTTPS, updates, and backups
 * [Server sizing](./doc/Server-Sizing.md): the resources a server needs, with
   measurements and an estimate for different numbers of users
 * [Development](./doc/Development.md): running Adina from source and developing
   the Spring Boot server and the TypeScript/React user interface
 * [Model training](./server/model-training/README.md): training and validating
   the prediction model, which is needed to build Adina from source
+* [Release](./doc/Release.md): building, testing, and publishing the Docker
+  image
 * [Excel format](./doc/Excel-Format.md): the format for importing and updating
   building data
 

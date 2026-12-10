@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Builds the application image from the sources; see deploy/README.md. The
+# Builds the application image from the sources; see doc/Release.md. The
 # prediction model is not under version control and must be trained before
 # (see server/model-training/README.md).
 
