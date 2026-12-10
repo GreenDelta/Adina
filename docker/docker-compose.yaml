@@ -5,12 +5,11 @@
 #   docker compose up -d      # start
 #   docker compose down       # stop
 #
+# The configuration is read from a file .env next to this file; see
+# .env.example for all parameters and their default values.
+#
 # The database files are stored in data/db; they may be owned by root, so
 # you may need sudo to delete them.
-#
-# The CPU and memory settings (APP_TASKS_MAX_PARALLEL, APP_CALCULATION_THREADS,
-# mem_limit, Xmx) are for a small server; see the main README.md for how to
-# adjust them.
 
 services:
   db:
@@ -23,12 +22,12 @@ services:
     mem_limit: 768m
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: bioheating
-      POSTGRES_DB: bioheating
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-bioheating}
+      POSTGRES_DB: ${DB_NAME:-bioheating}
       PGDATA: /var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -42,17 +41,17 @@ services:
       # only reachable from this host; on a server, a reverse proxy with TLS
       # is put in front of it, see docker/README.md
       - "127.0.0.1:3000:3000"
-    mem_limit: 2560m
+    mem_limit: ${APP_MEMORY_LIMIT:-2560m}
     restart: unless-stopped
+    # all parameters of the .env file are passed to the application
+    env_file:
+      - path: .env
+        required: false
     environment:
       DB_HOST: db
-      # the password of the first admin `admin` of a new installation, e.g.
-      # from a .env file next to this file; see docker/README.md
-      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-}
-      # background tasks, see the main README.md
-      APP_TASKS_MAX_PARALLEL: 2
-      APP_CALCULATION_THREADS: 0
-      JAVA_TOOL_OPTIONS: "-Xmx2176m -XX:MaxMetaspaceSize=384m -XX:+ExitOnOutOfMemoryError -XX:+UseG1GC -XX:+UseStringDeduplication"
+      DB_PORT: 5432
+      # the heap gets 85% of the memory limit, the rest is needed by the JVM
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=85 -XX:MaxMetaspaceSize=384m -XX:+ExitOnOutOfMemoryError -XX:+UseG1GC -XX:+UseStringDeduplication"
     depends_on:
       db:
         condition: service_healthy

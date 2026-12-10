@@ -1,7 +1,7 @@
 
 # The Excel Import Format
 
-The BioHeating tool supports an format for importing and updating building data
+Adina supports a format for importing and updating building data
 from an Excel file. The same format used when exporting building data, so an
 exported file can be edited and re-imported to efficiently update building data. An Excel file can be directly provided with the initial CityGML file(s) when creating a project. Alternatively, a project can be updated also later with such an Excel file. Provided values in an Excel file always overwrite the respective building attributes.
 

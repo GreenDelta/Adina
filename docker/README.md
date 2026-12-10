@@ -4,8 +4,10 @@ The application is distributed as a single image, `ghcr.io/greendelta/adina`,
 that contains the server, the UI, and the prediction model. It runs together
 with the official `postgres:18` image; the application creates the database
 schema when it connects to the empty database for the first time. The
-[docker-compose.yaml](./docker-compose.yaml) defines both services. All
-commands below are run in the `docker` folder.
+[docker-compose.yaml](./docker-compose.yaml) defines both services; their
+configuration is read from a file `.env` next to it (see
+[.env.example](./.env.example) and the main README). All commands below are
+run in the `docker` folder.
 
 ## Building the image
 
@@ -32,7 +34,8 @@ start with an empty database, stop the application and delete this folder
 the first admin is required, see below.
 
 For development, [docker-compose.db-dev.yaml](./docker-compose.db-dev.yaml)
-starts only the database on port 5432, see the main README.
+starts only the database on port 5432, see
+[doc/development.md](../doc/development.md).
 
 ## Publishing to the GitHub Container Registry
 
@@ -56,21 +59,15 @@ gets its access rights.
 ## The first admin
 
 With an empty database, the application creates the first admin `admin` with
-the password from the environment variable `APP_ADMIN_PASSWORD`; without it,
-the application does not start. Put it into a file `.env` next to the
-`docker-compose.yaml` before the first start:
-
-```
-APP_ADMIN_PASSWORD=<password>
-```
-
-The password is only used for creating the admin, so the file can be deleted
-afterward.
+the password `APP_ADMIN_PASSWORD` from the `.env` file; without it, the
+application does not start. The password is only used for creating the admin,
+so it can be removed from the `.env` file afterward.
 
 ## Installing on a server
 
-Copy the `docker-compose.yaml` to a folder on the server, create the `.env`
-file for the first admin (see above), and run in this folder:
+Copy the `docker-compose.yaml` and the `.env.example` to a folder on the
+server, create the `.env` file from the template, set at least
+`APP_ADMIN_PASSWORD`, and run in this folder:
 
 ```bash
 docker login ghcr.io          # only for a private package; scope read:packages
@@ -121,17 +118,11 @@ default limit of Apache (`LimitRequestBody`, since version 2.4.54). Other
 proxies like nginx work as well when they set both headers and allow large
 uploads.
 
-## CPU and memory settings
+## Checking the resource usage
 
-The CPU and memory usage is configured in the `app` service of the
-`docker-compose.yaml`: the parallel tasks and calculation threads as
-environment variables (`APP_TASKS_*`, `APP_CALCULATION_THREADS`), the heap size
-with `-Xmx` in `JAVA_TOOL_OPTIONS`, and the memory limit of the container with
-`mem_limit`. The meaning of these settings and how to size a server is
-described in the section [Scaling the server](../README.md#scaling-the-server)
-of the main README. After changing them, run `docker compose up -d`.
-
-To check the task times and the resource usage:
+The memory and CPU settings are described in the `.env.example`, and how to
+find good values in the section [Sizing a server](../README.md#sizing-a-server)
+of the main README. To check the task times and the resource usage:
 
 ```bash
 docker compose logs app | grep "Finished .* task"
